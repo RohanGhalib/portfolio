@@ -14,6 +14,54 @@
   src: url('/fonts/noto-nastaliq-700.ttf') format('truetype');
 }
 
+@font-face {
+  font-family: 'Apple Garamond';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/AppleGaramond.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Apple Garamond';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/AppleGaramond-Italic.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Apple Garamond';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/AppleGaramond-Bold.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Apple Garamond';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/AppleGaramond-BoldItalic.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Apple Garamond';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('/fonts/AppleGaramond-Light.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Apple Garamond';
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  src: url('/fonts/AppleGaramond-LightItalic.ttf') format('truetype');
+}
+
 :root {
   --cotton: #EDEBDD;
   --cherry-red: #810100;
