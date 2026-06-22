@@ -272,3 +272,97 @@
   background-color: var(--cherry-red);
   color: var(--cotton);
 }
+
+/* Premium Admin form styling extensions */
+.form-row-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  width: 100%;
+}
+
+.form-field label {
+  font-family: Arial, sans-serif;
+  font-size: 0.85rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.6;
+}
+
+.admin-form select {
+  width: 100%;
+  padding: 1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(27, 23, 23, 0.15);
+  background-color: var(--cotton);
+  outline: none;
+  font-family: Arial, sans-serif;
+  font-size: 1rem;
+  transition: border-color 0.2s;
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231B1717' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 1.2em;
+}
+
+.admin-form select:focus {
+  border-color: var(--cherry-red);
+}
+
+.checkbox-field {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 0.75rem !important;
+  cursor: pointer;
+  font-family: Arial, sans-serif;
+  font-size: 0.95rem;
+  user-select: none;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  opacity: 0.95 !important;
+}
+
+.checkbox-field input[type="checkbox"] {
+  width: 20px !important;
+  height: 20px !important;
+  border-radius: 6px !important;
+  border: 1.5px solid rgba(27, 23, 23, 0.25) !important;
+  appearance: none !important;
+  outline: none !important;
+  background-color: var(--cotton) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer;
+  transition: all 0.2s;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.checkbox-field input[type="checkbox"]:checked {
+  background-color: var(--cherry-red) !important;
+  border-color: var(--cherry-red) !important;
+}
+
+.checkbox-field input[type="checkbox"]:checked::after {
+  content: "✓" !important;
+  color: var(--cotton) !important;
+  font-size: 0.85rem !important;
+  font-weight: bold !important;
+}
+
+@media (max-width: 600px) {
+  .form-row-group {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+}

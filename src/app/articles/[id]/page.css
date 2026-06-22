@@ -80,6 +80,7 @@
 .article-content-body p {
   margin-bottom: 2rem;
   opacity: 0.9;
+  white-space: pre-wrap;
 }
 
 .article-content-body h2 {
@@ -99,9 +100,13 @@
   font-style: italic;
   font-size: 1.6rem;
   border-left: 4px solid var(--maroon);
-  padding-left: 2rem;
+  padding: 0.25rem 0 0.25rem 2rem;
   margin: 3rem 0;
   color: var(--maroon);
+}
+
+.article-content-body blockquote p {
+  margin-bottom: 0;
 }
 
 .article-content-body code {
@@ -182,6 +187,7 @@
 .article-content-body li {
   margin-bottom: 0.5rem;
   line-height: 1.6;
+  white-space: pre-wrap;
 }
 
 .article-content-body li strong {
@@ -209,4 +215,40 @@
   .article-footer-card h3 {
     font-size: 2rem;
   }
+}
+
+/* RTL layout specific styling within narrow container */
+.article-reader-container.rtl-layout {
+  direction: rtl;
+  text-align: right;
+}
+
+.article-reader-container.rtl-layout .back-link {
+  align-self: flex-end;
+}
+
+.article-reader-container.rtl-layout .article-intro-text {
+  border-left: none;
+  border-right: 2px solid var(--cherry-red);
+  padding-left: 0;
+  padding-right: 1.5rem;
+}
+
+.article-reader-container.rtl-layout .article-content-body blockquote {
+  border-left: none;
+  border-right: 4px solid var(--maroon);
+  padding: 0.25rem 2rem 0.25rem 0;
+}
+
+.article-reader-container.rtl-layout .article-content-body ul,
+.article-reader-container.rtl-layout .article-content-body ol {
+  margin: 0 2rem 2rem 0;
+}
+
+.article-reader-container.rtl-layout .article-footer-card {
+  align-items: flex-start; /* Keeps visual flow aligned nicely in RTL cards */
+}
+
+.article-reader-container.rtl-layout .article-content-body p {
+  text-align: right;
 }

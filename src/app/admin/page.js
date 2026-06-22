@@ -27,7 +27,7 @@ export default function Admin() {
   // Articles state
   const [articles, setArticles] = useState([]);
   const [editingArticle, setEditingArticle] = useState(null);
-  const [newArticle, setNewArticle] = useState({ title: '', description: '', content: '', spotify_track_id: '' });
+  const [newArticle, setNewArticle] = useState({ title: '', description: '', content: '', spotify_track_id: '', type: 'essay', rtl: false });
 
   // Handle Authentication State Changes
   useEffect(() => {
@@ -226,7 +226,9 @@ export default function Admin() {
       description: newArticle.description,
       content: newArticle.content,
       spotify_track_id: newArticle.spotify_track_id || null,
-      published_at: new Date().toISOString()
+      published_at: new Date().toISOString(),
+      type: newArticle.type || 'essay',
+      rtl: newArticle.rtl || false
     };
 
     const { error } = await supabase
@@ -236,7 +238,7 @@ export default function Admin() {
     if (error) {
       alert(`Error publishing article: ${error.message}`);
     } else {
-      setNewArticle({ title: '', description: '', content: '', spotify_track_id: '' });
+      setNewArticle({ title: '', description: '', content: '', spotify_track_id: '', type: 'essay', rtl: false });
       fetchArticles();
     }
   };
@@ -257,7 +259,11 @@ export default function Admin() {
   };
 
   const startEditArticle = (article) => {
-    setEditingArticle(article);
+    setEditingArticle({
+      ...article,
+      type: article.type || 'essay',
+      rtl: article.rtl || false
+    });
   };
 
   const handleUpdateArticle = async (e) => {
@@ -267,7 +273,9 @@ export default function Admin() {
       title: editingArticle.title,
       description: editingArticle.description,
       content: editingArticle.content,
-      spotify_track_id: editingArticle.spotify_track_id || null
+      spotify_track_id: editingArticle.spotify_track_id || null,
+      type: editingArticle.type || 'essay',
+      rtl: editingArticle.rtl || false
     };
 
     const { error } = await supabase
@@ -505,33 +513,89 @@ export default function Admin() {
             {editingArticle ? (
               <form onSubmit={handleUpdateArticle} className="admin-form">
                 <h3>Edit Article</h3>
-                <input
-                  type="text"
-                  placeholder="Title"
-                  value={editingArticle.title}
-                  onChange={(e) => setEditingArticle({...editingArticle, title: e.target.value})}
-                  required
-                />
-                <textarea
-                  placeholder="Summary Teaser"
-                  value={editingArticle.description}
-                  onChange={(e) => setEditingArticle({...editingArticle, description: e.target.value})}
-                  required
-                  rows={3}
-                />
-                <input
-                  type="text"
-                  placeholder="Spotify Track ID (e.g., 4pt5szIljxPTOfwfcyttkq)"
-                  value={editingArticle.spotify_track_id || ''}
-                  onChange={(e) => setEditingArticle({...editingArticle, spotify_track_id: e.target.value})}
-                />
-                <textarea
-                  placeholder="Content (HTML support)"
-                  value={editingArticle.content}
-                  onChange={(e) => setEditingArticle({...editingArticle, content: e.target.value})}
-                  required
-                  rows={8}
-                />
+                <div className="form-field">
+                  <label>Title</label>
+                  <input
+                    type="text"
+                    placeholder="Title"
+                    value={editingArticle.title}
+                    onChange={(e) => setEditingArticle({...editingArticle, title: e.target.value})}
+                    required
+                  />
+                </div>
+                <div className="form-field">
+                  <label>Summary Teaser</label>
+                  <textarea
+                    placeholder="Summary Teaser"
+                    value={editingArticle.description}
+                    onChange={(e) => setEditingArticle({...editingArticle, description: e.target.value})}
+                    required
+                    rows={3}
+                  />
+                </div>
+                <div className="form-row-group">
+                  <div className="form-field">
+                    <label>Article Type</label>
+                    <select
+                      value={['essay', 'poem', 'article'].includes(editingArticle.type) ? editingArticle.type : 'custom'}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (val === 'custom') {
+                          setEditingArticle({...editingArticle, type: ''});
+                        } else {
+                          setEditingArticle({...editingArticle, type: val});
+                        }
+                      }}
+                    >
+                      <option value="essay">Essay</option>
+                      <option value="poem">Poem</option>
+                      <option value="article">Article</option>
+                      <option value="custom">Custom...</option>
+                    </select>
+                  </div>
+                  
+                  {!['essay', 'poem', 'article'].includes(editingArticle.type) && (
+                    <div className="form-field">
+                      <label>Custom Type Name</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Critique, Journal"
+                        value={editingArticle.type}
+                        onChange={(e) => setEditingArticle({...editingArticle, type: e.target.value})}
+                        required
+                      />
+                    </div>
+                  )}
+                </div>
+                <div className="form-field">
+                  <label className="checkbox-field">
+                    <input
+                      type="checkbox"
+                      checked={editingArticle.rtl || false}
+                      onChange={(e) => setEditingArticle({...editingArticle, rtl: e.target.checked})}
+                    />
+                    <span>RTL Layout (Right-to-Left)</span>
+                  </label>
+                </div>
+                <div className="form-field">
+                  <label>Spotify Track ID</label>
+                  <input
+                    type="text"
+                    placeholder="Spotify Track ID (e.g., 4pt5szIljxPTOfwfcyttkq)"
+                    value={editingArticle.spotify_track_id || ''}
+                    onChange={(e) => setEditingArticle({...editingArticle, spotify_track_id: e.target.value})}
+                  />
+                </div>
+                <div className="form-field">
+                  <label>Content (Markdown & HTML support)</label>
+                  <textarea
+                    placeholder="Content (Markdown & HTML support)"
+                    value={editingArticle.content}
+                    onChange={(e) => setEditingArticle({...editingArticle, content: e.target.value})}
+                    required
+                    rows={8}
+                  />
+                </div>
                 <div className="form-actions">
                   <button type="submit" className="save-btn">Update Article</button>
                   <button type="button" className="cancel-btn" onClick={() => setEditingArticle(null)}>Cancel</button>
@@ -540,33 +604,89 @@ export default function Admin() {
             ) : (
               <form onSubmit={handleAddArticle} className="admin-form">
                 <h3>Write New Article</h3>
-                <input
-                  type="text"
-                  placeholder="Title"
-                  value={newArticle.title}
-                  onChange={(e) => setNewArticle({...newArticle, title: e.target.value})}
-                  required
-                />
-                <textarea
-                  placeholder="Summary Teaser"
-                  value={newArticle.description}
-                  onChange={(e) => setNewArticle({...newArticle, description: e.target.value})}
-                  required
-                  rows={3}
-                />
-                <input
-                  type="text"
-                  placeholder="Spotify Track ID (e.g., 4pt5szIljxPTOfwfcyttkq)"
-                  value={newArticle.spotify_track_id || ''}
-                  onChange={(e) => setNewArticle({...newArticle, spotify_track_id: e.target.value})}
-                />
-                <textarea
-                  placeholder="Content (HTML support)"
-                  value={newArticle.content}
-                  onChange={(e) => setNewArticle({...newArticle, content: e.target.value})}
-                  required
-                  rows={8}
-                />
+                <div className="form-field">
+                  <label>Title</label>
+                  <input
+                    type="text"
+                    placeholder="Title"
+                    value={newArticle.title}
+                    onChange={(e) => setNewArticle({...newArticle, title: e.target.value})}
+                    required
+                  />
+                </div>
+                <div className="form-field">
+                  <label>Summary Teaser</label>
+                  <textarea
+                    placeholder="Summary Teaser"
+                    value={newArticle.description}
+                    onChange={(e) => setNewArticle({...newArticle, description: e.target.value})}
+                    required
+                    rows={3}
+                  />
+                </div>
+                <div className="form-row-group">
+                  <div className="form-field">
+                    <label>Article Type</label>
+                    <select
+                      value={['essay', 'poem', 'article'].includes(newArticle.type) ? newArticle.type : 'custom'}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (val === 'custom') {
+                          setNewArticle({...newArticle, type: ''});
+                        } else {
+                          setNewArticle({...newArticle, type: val});
+                        }
+                      }}
+                    >
+                      <option value="essay">Essay</option>
+                      <option value="poem">Poem</option>
+                      <option value="article">Article</option>
+                      <option value="custom">Custom...</option>
+                    </select>
+                  </div>
+                  
+                  {!['essay', 'poem', 'article'].includes(newArticle.type) && (
+                    <div className="form-field">
+                      <label>Custom Type Name</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Critique, Journal"
+                        value={newArticle.type}
+                        onChange={(e) => setNewArticle({...newArticle, type: e.target.value})}
+                        required
+                      />
+                    </div>
+                  )}
+                </div>
+                <div className="form-field">
+                  <label className="checkbox-field">
+                    <input
+                      type="checkbox"
+                      checked={newArticle.rtl || false}
+                      onChange={(e) => setNewArticle({...newArticle, rtl: e.target.checked})}
+                    />
+                    <span>RTL Layout (Right-to-Left)</span>
+                  </label>
+                </div>
+                <div className="form-field">
+                  <label>Spotify Track ID</label>
+                  <input
+                    type="text"
+                    placeholder="Spotify Track ID (e.g., 4pt5szIljxPTOfwfcyttkq)"
+                    value={newArticle.spotify_track_id || ''}
+                    onChange={(e) => setNewArticle({...newArticle, spotify_track_id: e.target.value})}
+                  />
+                </div>
+                <div className="form-field">
+                  <label>Content (Markdown & HTML support)</label>
+                  <textarea
+                    placeholder="Content (Markdown & HTML support)"
+                    value={newArticle.content}
+                    onChange={(e) => setNewArticle({...newArticle, content: e.target.value})}
+                    required
+                    rows={8}
+                  />
+                </div>
                 <button type="submit" className="save-btn">Publish Article</button>
               </form>
             )}

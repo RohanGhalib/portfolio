@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { mockArticles } from '@/lib/mockData';
 import ArticleSpotifyPlayer from '@/components/ArticleSpotifyPlayer';
+import ArticleFeedbackForm from '@/components/ArticleFeedbackForm';
 import { marked } from 'marked';
 import './page.css';
 
@@ -56,8 +57,12 @@ export default async function ArticleReader({ params }) {
   // Parse markdown to HTML on the server
   const parsedContent = await marked.parse(activeArticle.content || '');
 
+  const displayType = activeArticle.type
+    ? activeArticle.type.charAt(0).toUpperCase() + activeArticle.type.slice(1)
+    : 'Essay';
+
   return (
-    <article className="article-reader-container">
+    <article className={`article-reader-container ${activeArticle.rtl ? 'rtl-layout' : ''}`}>
       <header className="article-header">
         <div className="article-header-content">
           <Link href="/articles" className="back-link">← back to articles</Link>
@@ -71,7 +76,7 @@ export default async function ArticleReader({ params }) {
               })}
             </span>
             <span className="separator">•</span>
-            <span className="article-category">Essay</span>
+            <span className="article-category">{displayType}</span>
           </div>
 
           <h1 className="article-title">{activeArticle.title}</h1>
@@ -93,15 +98,7 @@ export default async function ArticleReader({ params }) {
 
       {/* Footer / Call to action */}
       <section className="article-footer-section">
-        <div className="article-footer-card">
-          <h3>Thanks for reading.</h3>
-          <p>
-            Interested in discussing typography, engineering architecture, or brand aesthetics?
-          </p>
-          <a href="mailto:contact@rohanghalib.com" className="talk-btn">
-            Let's Talk ↗
-          </a>
-        </div>
+        <ArticleFeedbackForm />
       </section>
     </article>
   );
