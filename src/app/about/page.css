@@ -1,0 +1,176 @@
+.about-container {
+  min-height: 100vh;
+  background-color: var(--background);
+  color: var(--foreground);
+  padding: 10rem 2rem 6rem;
+}
+
+.page-header {
+  max-width: 1200px;
+  margin: 0 auto 4rem;
+}
+
+.header-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.back-link {
+  font-family: Arial, sans-serif;
+  font-size: 0.9rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--foreground);
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+.back-link:hover {
+  opacity: 1;
+}
+
+.page-title {
+  font-family: "Apple Garamond", "Garamond", serif;
+  font-size: clamp(4rem, 8vw, 8rem);
+  line-height: 0.9;
+  font-weight: 400;
+  color: var(--foreground);
+}
+
+/* Layout Grid */
+.about-content-section {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.about-grid {
+  display: grid;
+  grid-template-columns: 4fr 7fr;
+  gap: 5rem;
+  align-items: start;
+}
+
+/* Photo Card */
+.about-photo-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.profile-image-container {
+  border-radius: 36px;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+}
+
+.profile-image {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.profile-title h2 {
+  font-family: "Apple Garamond", "Garamond", serif;
+  font-size: 1.8rem;
+  font-weight: 400;
+  color: var(--foreground);
+}
+
+.profile-title p {
+  font-family: Arial, sans-serif;
+  font-size: 0.9rem;
+  font-weight: bold;
+  letter-spacing: 0.05em;
+  opacity: 0.6;
+  margin-top: 0.25rem;
+}
+
+/* Text Card */
+.about-text-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.about-section-heading {
+  font-family: "Apple Garamond", "Garamond", serif;
+  font-size: 2.2rem;
+  font-weight: 400;
+  color: var(--foreground);
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 0.5rem;
+}
+
+.about-paragraph {
+  font-family: Arial, sans-serif;
+  font-size: 1.15rem;
+  line-height: 1.6;
+  opacity: 0.8;
+}
+
+.about-social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.about-social-btn {
+  font-family: Arial, sans-serif;
+  font-size: 0.95rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--cherry-red);
+  transition: opacity 0.2s;
+}
+
+.about-social-btn:hover {
+  opacity: 0.7;
+}
+
+.about-actions {
+  margin-top: 2rem;
+}
+
+.about-cta-btn {
+  font-family: Arial, sans-serif;
+  font-size: 1rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 1.25rem 2.5rem;
+  border-radius: 50px;
+  background-color: var(--noir-black);
+  color: var(--cotton);
+  display: inline-block;
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+.about-cta-btn:hover {
+  background-color: var(--cherry-red);
+  transform: translateY(-2px);
+}
+
+/* Responsive adjustment */
+@media (max-width: 900px) {
+  .about-grid {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+  
+  .profile-image-container {
+    max-width: 400px;
+  }
+}
+
+@media (max-width: 768px) {
+  .about-container {
+    padding: 8rem 1.5rem 4rem;
+  }
+  .page-title {
+    font-size: 4rem;
+  }
+}

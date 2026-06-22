@@ -1,0 +1,172 @@
+.skills-marquee-container {
+  position: relative;
+  background-color: var(--background);
+  padding: 6rem 0;
+  overflow: hidden;
+}
+
+.skills-marquee-sticky {
+  /* Removed sticky behavior, now acts as a normal wrapper */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+}
+
+.marquee-header {
+  text-align: center;
+  margin-bottom: 3.5rem;
+  z-index: 5;
+}
+
+.marquee-header h2 {
+  font-family: "Apple Garamond", "Garamond", serif;
+  font-size: clamp(3rem, 5vw, 4.5rem);
+  line-height: 1;
+  font-weight: 400;
+  color: var(--foreground);
+}
+
+.marquee-header p {
+  font-family: Arial, sans-serif;
+  font-size: 0.9rem;
+  font-weight: bold;
+  letter-spacing: 0.05em;
+  opacity: 0.6;
+  margin-top: 0.5rem;
+  text-transform: uppercase;
+}
+
+.marquee-content-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.marquee-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem; /* Reduced margin to tighten rows */
+  width: max-content;
+}
+
+.marquee-row {
+  display: flex;
+  gap: 1rem;
+  will-change: transform; /* Hint for GPU acceleration */
+  /* Prevent interaction clipping on fast scroll, reduced padding */
+  padding: 0.15rem 0; 
+}
+
+.marquee-badge {
+  height: 48px;
+  border-radius: 12px;
+  object-fit: cover;
+  flex-shrink: 0;
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.3s ease, opacity 0.3s ease;
+  filter: saturate(0.85); /* Slightly muted colors for heritage feel */
+  cursor: pointer;
+  user-select: none;
+}
+
+.marquee-badge:hover {
+  transform: scale(1.15);
+  filter: saturate(1.1) brightness(1.1);
+  z-index: 10;
+}
+
+.marquee-badge.matched {
+  transform: scale(1.3);
+  filter: saturate(1.2) brightness(1.1);
+  z-index: 50;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  margin: 0 1.8rem;
+}
+
+.marquee-badge.dimmed {
+  opacity: 0.25;
+  filter: saturate(0) blur(2px);
+  transform: scale(0.9);
+}
+
+/* Fades to make edges smooth */
+.marquee-fade-left,
+.marquee-fade-right {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 15vw;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.marquee-fade-left {
+  left: 0;
+  background: linear-gradient(to right, var(--background) 0%, transparent 100%);
+}
+
+.marquee-fade-right {
+  right: 0;
+  background: linear-gradient(to left, var(--background) 0%, transparent 100%);
+}
+
+/* Mobile Adjustments */
+@media (max-width: 768px) {
+  .skills-marquee-container {
+    height: 120vh; /* slightly shorter on mobile */
+  }
+  
+  .marquee-header h2 {
+    font-size: 3.5rem;
+  }
+  
+  .marquee-badge {
+    height: 38px; /* Slightly smaller on mobile */
+    border-radius: 8px; /* Adjusted corner radius for smaller size */
+  }
+  
+  .marquee-content {
+    gap: 1rem;
+  }
+  
+  .marquee-row {
+    gap: 0.75rem;
+  }
+}
+
+/* Search Bar Styles */
+.marquee-search-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 2rem;
+  z-index: 5;
+  position: relative;
+}
+
+.marquee-search-input {
+  background: var(--cotton);
+  color: var(--noir-black);
+  border: 1px solid var(--border-color);
+  border-radius: 50px;
+  padding: 0.8rem 1.5rem;
+  font-size: 1rem;
+  width: 250px;
+  outline: none;
+  font-family: Arial, sans-serif;
+  transition: all 0.3s ease;
+  text-align: center;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+
+.marquee-search-input:focus {
+  width: 300px;
+  border-color: var(--cherry-red);
+  box-shadow: 0 4px 20px rgba(200, 40, 40, 0.15);
+}
+
+.marquee-search-input::placeholder {
+  color: rgba(0, 0, 0, 0.4);
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  font-weight: bold;
+}

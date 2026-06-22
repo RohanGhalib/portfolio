@@ -1,0 +1,597 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { supabase } from '@/lib/supabase';
+import './page.css';
+
+export default function Admin() {
+  const [session, setSession] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  // Authentication State
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [authError, setAuthError] = useState(null);
+  const [authLoading, setAuthLoading] = useState(false);
+
+  const [activeTab, setActiveTab] = useState('projects');
+  
+  // Projects state
+  const [projects, setProjects] = useState([]);
+  const [editingProject, setEditingProject] = useState(null);
+  const [newProject, setNewProject] = useState({ title: '', description: '', url: '', tags: '' });
+  const [coverFile, setCoverFile] = useState(null);
+  const [editCoverFile, setEditCoverFile] = useState(null);
+
+  // Articles state
+  const [articles, setArticles] = useState([]);
+  const [editingArticle, setEditingArticle] = useState(null);
+  const [newArticle, setNewArticle] = useState({ title: '', description: '', content: '', spotify_track_id: '' });
+
+  // Handle Authentication State Changes
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+      setLoading(false);
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+      setLoading(false);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  // Fetch DB Data when authenticated
+  useEffect(() => {
+    if (session) {
+      fetchProjects();
+      fetchArticles();
+    }
+  }, [session]);
+
+  const fetchProjects = async () => {
+    const { data, error } = await supabase
+      .from('projects')
+      .select('id, title, description, url, tags, bgClass:bg_class, accentColor:accent_color, cover_url')
+      .order('created_at', { ascending: true });
+    
+    if (error) {
+      console.error('Error fetching projects:', error.message);
+    } else {
+      setProjects(data || []);
+    }
+  };
+
+  const fetchArticles = async () => {
+    const { data, error } = await supabase
+      .from('articles')
+      .select('*')
+      .order('published_at', { ascending: false });
+    
+    if (error) {
+      console.error('Error fetching articles:', error.message);
+    } else {
+      setArticles(data || []);
+    }
+  };
+
+  // Auth Actions
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setAuthLoading(true);
+    setAuthError(null);
+    
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) {
+      setAuthError(error.message);
+    }
+    setAuthLoading(false);
+  };
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+  };
+
+  // Upload Cover Image Helper
+  const uploadCoverImage = async (file, projectId) => {
+    const fileExt = file.name.split('.').pop();
+    const fileName = `${projectId}-${Date.now()}-cover.${fileExt}`;
+    const filePath = `projects/${fileName}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from('portfolio')
+      .upload(filePath, file, { upsert: true });
+
+    if (uploadError) {
+      throw new Error(`Cover image upload failed: ${uploadError.message}`);
+    }
+
+    const { data: { publicUrl } } = supabase.storage
+      .from('portfolio')
+      .getPublicUrl(filePath);
+
+    return publicUrl;
+  };
+
+  // Projects CRUD
+  const handleAddProject = async (e) => {
+    e.preventDefault();
+    const tagsArray = newProject.tags.split(',').map(t => t.trim()).filter(Boolean);
+    const projectId = newProject.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    
+    try {
+      let coverUrl = null;
+      if (coverFile) {
+        coverUrl = await uploadCoverImage(coverFile, projectId);
+      }
+
+      const newDbProject = {
+        id: projectId,
+        title: newProject.title,
+        description: newProject.description,
+        url: newProject.url || '#',
+        tags: tagsArray,
+        bg_class: ['cherry-bg', 'noir-bg', 'cotton-bg'][Math.floor(Math.random() * 3)],
+        accent_color: '#810100',
+        cover_url: coverUrl
+      };
+
+      const { error } = await supabase
+        .from('projects')
+        .insert(newDbProject);
+
+      if (error) throw error;
+
+      setNewProject({ title: '', description: '', url: '', tags: '' });
+      setCoverFile(null);
+      // Reset file input value manually
+      const fileInput = document.getElementById('project-cover-input');
+      if (fileInput) fileInput.value = '';
+
+      fetchProjects();
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+
+  const handleDeleteProject = async (id) => {
+    if (!confirm('Are you sure you want to delete this project?')) return;
+    
+    const { error } = await supabase
+      .from('projects')
+      .delete()
+      .eq('id', id);
+
+    if (error) {
+      alert(`Error deleting project: ${error.message}`);
+    } else {
+      fetchProjects();
+    }
+  };
+
+  const startEditProject = (project) => {
+    setEditingProject({
+      ...project,
+      tags: project.tags.join(', ')
+    });
+    setEditCoverFile(null);
+  };
+
+  const handleUpdateProject = async (e) => {
+    e.preventDefault();
+    try {
+      let coverUrl = editingProject.cover_url;
+      if (editCoverFile) {
+        coverUrl = await uploadCoverImage(editCoverFile, editingProject.id);
+      }
+
+      const updatedFields = {
+        title: editingProject.title,
+        description: editingProject.description,
+        url: editingProject.url,
+        tags: editingProject.tags.split(',').map(t => t.trim()).filter(Boolean),
+        cover_url: coverUrl
+      };
+
+      const { error } = await supabase
+        .from('projects')
+        .update(updatedFields)
+        .eq('id', editingProject.id);
+
+      if (error) throw error;
+
+      setEditingProject(null);
+      setEditCoverFile(null);
+      fetchProjects();
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+
+  // Articles CRUD
+  const handleAddArticle = async (e) => {
+    e.preventDefault();
+    const articleId = newArticle.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    
+    const newDbArticle = {
+      id: articleId,
+      title: newArticle.title,
+      description: newArticle.description,
+      content: newArticle.content,
+      spotify_track_id: newArticle.spotify_track_id || null,
+      published_at: new Date().toISOString()
+    };
+
+    const { error } = await supabase
+      .from('articles')
+      .insert(newDbArticle);
+
+    if (error) {
+      alert(`Error publishing article: ${error.message}`);
+    } else {
+      setNewArticle({ title: '', description: '', content: '', spotify_track_id: '' });
+      fetchArticles();
+    }
+  };
+
+  const handleDeleteArticle = async (id) => {
+    if (!confirm('Are you sure you want to delete this article?')) return;
+
+    const { error } = await supabase
+      .from('articles')
+      .delete()
+      .eq('id', id);
+
+    if (error) {
+      alert(`Error deleting article: ${error.message}`);
+    } else {
+      fetchArticles();
+    }
+  };
+
+  const startEditArticle = (article) => {
+    setEditingArticle(article);
+  };
+
+  const handleUpdateArticle = async (e) => {
+    e.preventDefault();
+    
+    const updatedFields = {
+      title: editingArticle.title,
+      description: editingArticle.description,
+      content: editingArticle.content,
+      spotify_track_id: editingArticle.spotify_track_id || null
+    };
+
+    const { error } = await supabase
+      .from('articles')
+      .update(updatedFields)
+      .eq('id', editingArticle.id);
+
+    if (error) {
+      alert(`Error updating article: ${error.message}`);
+    } else {
+      setEditingArticle(null);
+      fetchArticles();
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="admin-container" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+        <p style={{ fontFamily: 'Arial, sans-serif', fontSize: '1.2rem', opacity: 0.6 }}>Loading panel...</p>
+      </div>
+    );
+  }
+
+  // Render Login UI if unauthenticated
+  if (!session) {
+    return (
+      <div className="admin-container">
+        <header className="page-header" style={{ textAlign: 'center' }}>
+          <Link href="/" className="back-link">← back home</Link>
+          <h1 className="page-title" style={{ fontSize: '4rem', marginTop: '2rem' }}>
+            admin <span className="italic-accent">access</span>
+          </h1>
+        </header>
+
+        <div className="login-card-wrapper" style={{ maxWidth: '450px', margin: '0 auto' }}>
+          <form onSubmit={handleLogin} className="admin-form">
+            <h3>Sign In</h3>
+            <p style={{ fontSize: '0.9rem', opacity: 0.7, marginBottom: '0.5rem' }}>
+              Authorize to make persistent database modifications.
+            </p>
+            <input
+              type="email"
+              placeholder="Email Address"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+            <input
+              type="password"
+              placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+            {authError && (
+              <p style={{ color: 'var(--cherry-red)', fontSize: '0.9rem', margin: 0 }}>
+                {authError}
+              </p>
+            )}
+            <button type="submit" className="save-btn" disabled={authLoading}>
+              {authLoading ? 'Signing In...' : 'Sign In'}
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
+  // Render Admin Dashboard if authenticated
+  return (
+    <div className="admin-container">
+      <header className="page-header">
+        <div className="header-content">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Link href="/" className="back-link">← back home</Link>
+            <button onClick={handleLogout} className="cancel-btn" style={{ padding: '0.5rem 1.2rem', fontSize: '0.8rem' }}>
+              Sign Out
+            </button>
+          </div>
+          <h1 className="page-title">
+            admin <br/>
+            <span className="italic-accent">dashboard</span>
+          </h1>
+          <p className="page-intro">
+            Interactive control panel linked to your Supabase database and storage bucket.
+          </p>
+        </div>
+      </header>
+
+      {/* Tabs */}
+      <div className="admin-tabs">
+        <button
+          className={`tab-btn ${activeTab === 'projects' ? 'active' : ''}`}
+          onClick={() => setActiveTab('projects')}
+        >
+          Manage Projects
+        </button>
+        <button
+          className={`tab-btn ${activeTab === 'articles' ? 'active' : ''}`}
+          onClick={() => setActiveTab('articles')}
+        >
+          Manage Articles
+        </button>
+      </div>
+
+      {/* Content Panels */}
+      <div className="admin-panel-content">
+        {activeTab === 'projects' && (
+          <div className="panel-section">
+            <h2>Projects Directory</h2>
+            
+            {/* Project edit form */}
+            {editingProject ? (
+              <form onSubmit={handleUpdateProject} className="admin-form">
+                <h3>Edit Project</h3>
+                <input
+                  type="text"
+                  placeholder="Title"
+                  value={editingProject.title}
+                  onChange={(e) => setEditingProject({...editingProject, title: e.target.value})}
+                  required
+                />
+                <textarea
+                  placeholder="Description"
+                  value={editingProject.description}
+                  onChange={(e) => setEditingProject({...editingProject, description: e.target.value})}
+                  required
+                  rows={4}
+                />
+                <input
+                  type="text"
+                  placeholder="URL (e.g. https://...)"
+                  value={editingProject.url}
+                  onChange={(e) => setEditingProject({...editingProject, url: e.target.value})}
+                />
+                <input
+                  type="text"
+                  placeholder="Tags (comma separated, e.g. React, Next.js)"
+                  value={editingProject.tags}
+                  onChange={(e) => setEditingProject({...editingProject, tags: e.target.value})}
+                />
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                  <span style={{ fontSize: '0.85rem', opacity: 0.7 }}>Change Cover Image (Optional)</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => setEditCoverFile(e.target.files[0])}
+                  />
+                  {editingProject.cover_url && (
+                    <span style={{ fontSize: '0.8rem', color: 'green' }}>
+                      Current cover active: <a href={editingProject.cover_url} target="_blank" rel="noreferrer">View</a>
+                    </span>
+                  )}
+                </div>
+                <div className="form-actions">
+                  <button type="submit" className="save-btn">Update Project</button>
+                  <button type="button" className="cancel-btn" onClick={() => setEditingProject(null)}>Cancel</button>
+                </div>
+              </form>
+            ) : (
+              <form onSubmit={handleAddProject} className="admin-form">
+                <h3>Add New Project</h3>
+                <input
+                  type="text"
+                  placeholder="Title"
+                  value={newProject.title}
+                  onChange={(e) => setNewProject({...newProject, title: e.target.value})}
+                  required
+                />
+                <textarea
+                  placeholder="Description"
+                  value={newProject.description}
+                  onChange={(e) => setNewProject({...newProject, description: e.target.value})}
+                  required
+                  rows={4}
+                />
+                <input
+                  type="text"
+                  placeholder="URL"
+                  value={newProject.url}
+                  onChange={(e) => setNewProject({...newProject, url: e.target.value})}
+                />
+                <input
+                  type="text"
+                  placeholder="Tags (comma separated)"
+                  value={newProject.tags}
+                  onChange={(e) => setNewProject({...newProject, tags: e.target.value})}
+                />
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                  <span style={{ fontSize: '0.85rem', opacity: 0.7 }}>Cover Image (Optional)</span>
+                  <input
+                    id="project-cover-input"
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => setCoverFile(e.target.files[0])}
+                  />
+                </div>
+                <button type="submit" className="save-btn">Add Project</button>
+              </form>
+            )}
+
+            {/* List */}
+            <div className="admin-items-list">
+              <h3>Active Projects ({projects.length})</h3>
+              <div className="list-wrapper">
+                {projects.map(p => (
+                  <div key={p.id} className="admin-item-row">
+                    <div>
+                      <strong>{p.title}</strong>
+                      <p className="item-description">{p.description.slice(0, 100)}...</p>
+                      {p.cover_url && (
+                        <div style={{ marginTop: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                          <span style={{ fontSize: '0.75rem', padding: '0.1rem 0.4rem', backgroundColor: 'rgba(0,128,0,0.1)', color: 'green', borderRadius: '4px' }}>
+                            Has Cover
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                    <div className="row-actions">
+                      <button className="edit-btn" onClick={() => startEditProject(p)}>Edit</button>
+                      <button className="delete-btn" onClick={() => handleDeleteProject(p.id)}>Delete</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'articles' && (
+          <div className="panel-section">
+            <h2>Articles Library</h2>
+
+            {/* Article edit form */}
+            {editingArticle ? (
+              <form onSubmit={handleUpdateArticle} className="admin-form">
+                <h3>Edit Article</h3>
+                <input
+                  type="text"
+                  placeholder="Title"
+                  value={editingArticle.title}
+                  onChange={(e) => setEditingArticle({...editingArticle, title: e.target.value})}
+                  required
+                />
+                <textarea
+                  placeholder="Summary Teaser"
+                  value={editingArticle.description}
+                  onChange={(e) => setEditingArticle({...editingArticle, description: e.target.value})}
+                  required
+                  rows={3}
+                />
+                <input
+                  type="text"
+                  placeholder="Spotify Track ID (e.g., 4pt5szIljxPTOfwfcyttkq)"
+                  value={editingArticle.spotify_track_id || ''}
+                  onChange={(e) => setEditingArticle({...editingArticle, spotify_track_id: e.target.value})}
+                />
+                <textarea
+                  placeholder="Content (HTML support)"
+                  value={editingArticle.content}
+                  onChange={(e) => setEditingArticle({...editingArticle, content: e.target.value})}
+                  required
+                  rows={8}
+                />
+                <div className="form-actions">
+                  <button type="submit" className="save-btn">Update Article</button>
+                  <button type="button" className="cancel-btn" onClick={() => setEditingArticle(null)}>Cancel</button>
+                </div>
+              </form>
+            ) : (
+              <form onSubmit={handleAddArticle} className="admin-form">
+                <h3>Write New Article</h3>
+                <input
+                  type="text"
+                  placeholder="Title"
+                  value={newArticle.title}
+                  onChange={(e) => setNewArticle({...newArticle, title: e.target.value})}
+                  required
+                />
+                <textarea
+                  placeholder="Summary Teaser"
+                  value={newArticle.description}
+                  onChange={(e) => setNewArticle({...newArticle, description: e.target.value})}
+                  required
+                  rows={3}
+                />
+                <input
+                  type="text"
+                  placeholder="Spotify Track ID (e.g., 4pt5szIljxPTOfwfcyttkq)"
+                  value={newArticle.spotify_track_id || ''}
+                  onChange={(e) => setNewArticle({...newArticle, spotify_track_id: e.target.value})}
+                />
+                <textarea
+                  placeholder="Content (HTML support)"
+                  value={newArticle.content}
+                  onChange={(e) => setNewArticle({...newArticle, content: e.target.value})}
+                  required
+                  rows={8}
+                />
+                <button type="submit" className="save-btn">Publish Article</button>
+              </form>
+            )}
+
+            {/* List */}
+            <div className="admin-items-list">
+              <h3>Active Articles ({articles.length})</h3>
+              <div className="list-wrapper">
+                {articles.map(a => (
+                  <div key={a.id} className="admin-item-row">
+                    <div>
+                      <strong>{a.title}</strong>
+                      <p className="item-description">{a.description.slice(0, 100)}...</p>
+                    </div>
+                    <div className="row-actions">
+                      <button className="edit-btn" onClick={() => startEditArticle(a)}>Edit</button>
+                      <button className="delete-btn" onClick={() => handleDeleteArticle(a.id)}>Delete</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

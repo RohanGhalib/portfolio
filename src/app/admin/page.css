@@ -1,0 +1,274 @@
+.admin-container {
+  min-height: 100vh;
+  background-color: var(--cotton);
+  padding: 10rem 2rem 6rem;
+}
+
+.page-header {
+  max-width: 1200px;
+  margin: 0 auto 4rem;
+}
+
+.header-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.back-link {
+  font-family: Arial, sans-serif;
+  font-size: 0.9rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--noir-black);
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+.back-link:hover {
+  opacity: 1;
+}
+
+.page-title {
+  font-family: "Apple Garamond", "Garamond", serif;
+  font-size: clamp(4rem, 8vw, 8rem);
+  line-height: 0.9;
+  font-weight: 400;
+  color: var(--noir-black);
+}
+
+.page-intro {
+  font-family: Arial, sans-serif;
+  font-size: 1.25rem;
+  line-height: 1.6;
+  opacity: 0.7;
+  max-width: 600px;
+}
+
+/* Tabs */
+.admin-tabs {
+  max-width: 1200px;
+  margin: 0 auto 3rem;
+  display: flex;
+  gap: 1rem;
+  border-bottom: 1px solid rgba(27, 23, 23, 0.1);
+  padding-bottom: 1rem;
+}
+
+.tab-btn {
+  font-family: Arial, sans-serif;
+  font-size: 1rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.75rem 1.5rem;
+  background-color: transparent;
+  border: none;
+  color: var(--noir-black);
+  opacity: 0.5;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.tab-btn:hover {
+  opacity: 0.8;
+}
+
+.tab-btn.active {
+  opacity: 1;
+  color: var(--cherry-red);
+  border-bottom: 2px solid var(--cherry-red);
+}
+
+/* Content Panels and Forms */
+.admin-panel-content {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.panel-section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .panel-section {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+}
+
+.panel-section h2 {
+  grid-column: 1 / -1;
+  font-family: "Apple Garamond", "Garamond", serif;
+  font-size: 2.5rem;
+  font-weight: 400;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid rgba(27, 23, 23, 0.1);
+  padding-bottom: 0.5rem;
+}
+
+.admin-form {
+  background-color: rgba(27, 23, 23, 0.02);
+  border: 1px solid rgba(27, 23, 23, 0.08);
+  border-radius: 24px;
+  padding: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.admin-form h3 {
+  font-family: "Apple Garamond", "Garamond", serif;
+  font-size: 1.8rem;
+  font-weight: 400;
+  margin-bottom: 0.5rem;
+}
+
+.admin-form input, 
+.admin-form textarea {
+  width: 100%;
+  padding: 1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(27, 23, 23, 0.15);
+  background-color: var(--cotton);
+  outline: none;
+  font-family: Arial, sans-serif;
+  font-size: 1rem;
+  transition: border-color 0.2s;
+}
+
+.admin-form input:focus, 
+.admin-form textarea:focus {
+  border-color: var(--cherry-red);
+}
+
+.form-actions {
+  display: flex;
+  gap: 1rem;
+}
+
+.save-btn {
+  font-family: Arial, sans-serif;
+  font-size: 0.9rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 1rem 2rem;
+  border-radius: 50px;
+  border: none;
+  background-color: var(--noir-black);
+  color: var(--cotton);
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+.save-btn:hover {
+  background-color: var(--cherry-red);
+  transform: translateY(-1px);
+}
+
+.cancel-btn {
+  font-family: Arial, sans-serif;
+  font-size: 0.9rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 1rem 2rem;
+  border-radius: 50px;
+  border: 1px solid rgba(27, 23, 23, 0.2);
+  background-color: transparent;
+  color: var(--noir-black);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.cancel-btn:hover {
+  background-color: rgba(27, 23, 23, 0.05);
+}
+
+/* List details */
+.admin-items-list h3 {
+  font-family: "Apple Garamond", "Garamond", serif;
+  font-size: 1.8rem;
+  font-weight: 400;
+  margin-bottom: 1.5rem;
+}
+
+.list-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.admin-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2rem;
+  padding: 1.5rem;
+  border-radius: 16px;
+  background-color: var(--cotton);
+  border: 1px solid rgba(27, 23, 23, 0.08);
+  transition: border-color 0.2s;
+}
+
+.admin-item-row:hover {
+  border-color: rgba(27, 23, 23, 0.2);
+}
+
+.admin-item-row strong {
+  font-family: Arial, sans-serif;
+  font-size: 1.1rem;
+  color: var(--noir-black);
+}
+
+.item-description {
+  font-family: Arial, sans-serif;
+  font-size: 0.9rem;
+  opacity: 0.6;
+  margin-top: 0.25rem;
+}
+
+.row-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.edit-btn, 
+.delete-btn {
+  font-family: Arial, sans-serif;
+  font-size: 0.8rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.5rem 1rem;
+  border-radius: 30px;
+  border: none;
+  cursor: pointer;
+}
+
+.edit-btn {
+  background-color: rgba(27, 23, 23, 0.05);
+  color: var(--noir-black);
+}
+
+.edit-btn:hover {
+  background-color: var(--noir-black);
+  color: var(--cotton);
+}
+
+.delete-btn {
+  background-color: transparent;
+  color: var(--cherry-red);
+}
+
+.delete-btn:hover {
+  background-color: var(--cherry-red);
+  color: var(--cotton);
+}

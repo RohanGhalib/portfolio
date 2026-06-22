@@ -1,0 +1,203 @@
+.projects-container {
+  min-height: 100vh;
+  background-color: var(--cotton);
+  padding: 10rem 2rem 6rem;
+}
+
+.page-header {
+  max-width: 1200px;
+  margin: 0 auto 5rem;
+}
+
+.header-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.back-link {
+  font-family: Arial, sans-serif;
+  font-size: 0.9rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--noir-black);
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+.back-link:hover {
+  opacity: 1;
+}
+
+.page-title {
+  font-family: "Apple Garamond", "Garamond", serif;
+  font-size: clamp(4rem, 8vw, 8rem);
+  line-height: 0.9;
+  font-weight: 400;
+  color: var(--noir-black);
+}
+
+.page-intro {
+  font-family: Arial, sans-serif;
+  font-size: 1.25rem;
+  line-height: 1.6;
+  opacity: 0.7;
+  max-width: 600px;
+}
+
+.projects-grid-section {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2.5rem;
+}
+
+/* Project Card Styles */
+.project-card {
+  border-radius: 36px;
+  padding: 3.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 420px;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.02);
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.project-card:hover {
+  transform: translateY(-8px) scale(1.005);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.08);
+}
+
+/* BG Classes */
+.project-card.cherry-bg {
+  background-color: var(--cherry-red);
+  color: var(--cotton);
+}
+
+.project-card.noir-bg {
+  background-color: var(--noir-black);
+  color: var(--cotton);
+}
+
+.project-card.cotton-bg {
+  background-color: var(--cotton);
+  color: var(--noir-black);
+  border: 1px solid rgba(27, 23, 23, 0.15);
+}
+
+/* Card Header */
+.project-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+
+.project-number {
+  font-family: "Apple Garamond", "Garamond", serif;
+  font-style: italic;
+  font-size: 1.5rem;
+  opacity: 0.5;
+}
+
+.project-tag {
+  font-family: Arial, sans-serif;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: bold;
+  opacity: 0.6;
+}
+
+/* Card Body */
+.project-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 3rem;
+}
+
+.project-card-title {
+  font-family: "Apple Garamond", "Garamond", serif;
+  font-size: clamp(2.2rem, 3.5vw, 3.2rem);
+  line-height: 1.1;
+  font-weight: 400;
+}
+
+.project-card-description {
+  font-family: Arial, sans-serif;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+
+.project-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.project-tag-pill {
+  font-family: Arial, sans-serif;
+  font-size: 0.75rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 20px;
+  background-color: rgba(237, 235, 221, 0.15);
+  border: 1px solid rgba(237, 235, 221, 0.2);
+  color: var(--cotton);
+}
+
+.cotton-bg .project-tag-pill {
+  background-color: rgba(27, 23, 23, 0.05);
+  border-color: rgba(27, 23, 23, 0.15);
+  color: var(--noir-black);
+}
+
+/* Card Footer */
+.project-action-link {
+  font-family: Arial, sans-serif;
+  font-size: 0.9rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: inherit;
+  transition: opacity 0.2s;
+}
+
+.project-action-link:hover {
+  opacity: 0.7;
+}
+
+/* Responsive Grid */
+@media (max-width: 900px) {
+  .projects-grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  
+  .project-card {
+    padding: 2.5rem;
+    min-height: 380px;
+  }
+}
+
+@media (max-width: 768px) {
+  .projects-container {
+    padding: 8rem 1.5rem 4rem;
+  }
+  
+  .page-title {
+    font-size: 4rem;
+  }
+  
+  .page-intro {
+    font-size: 1.1rem;
+  }
+}

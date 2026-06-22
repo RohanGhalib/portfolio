@@ -1,66 +1,154 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import Image from 'next/image';
+import Link from 'next/link';
+import { supabase } from '@/lib/supabase';
+import { mockProjects, mockArticles } from '@/lib/mockData';
+import './page.css';
+import About from './about/page';
+import SkillsMarquee from '@/components/SkillsMarquee';
 
-export default function Home() {
+export default async function Home() {
+  // Fetch from Supabase
+  const { data: dbProjects } = await supabase
+    .from('projects')
+    .select('id, title, description, url, tags, bgClass:bg_class, accentColor:accent_color')
+    .order('created_at', { ascending: true });
+
+  const { data: dbArticles } = await supabase
+    .from('articles')
+    .select('*')
+    .order('published_at', { ascending: false });
+
+  // Use database data if available and populated with enough items, otherwise fallback to local mock data
+  const projects = (dbProjects && dbProjects.length >= 3) ? dbProjects : mockProjects;
+  const articles = (dbArticles && dbArticles.length >= 2) ? dbArticles : mockArticles;
+
+  // Take some items for the home page recent grid
+  const recentProjects = projects.slice(0, 3);
+  const recentArticles = articles.slice(0, 2);
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.js file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+    <div className="home-container">
+      {/* Hero Section */}
+      <section className="hero-section">
+        <div className="hero-content">
+          <div className="calligraphy-logo-container">
+            <Image 
+              src="/logo.svg" 
+              alt="Rohan Ghalib" 
+              width={900} 
+              height={400} 
+              className="calligraphy-logo"
+              priority
             />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          </div>
+          <p className="hero-quote">YOU ARE THE WAY & THE WAYFARERS.</p>
         </div>
-      </main>
+      </section>
+      <About />
+      <SkillsMarquee />
+      {/* Recent Things (Bento Grid) Section */}
+      <section className="work-grid">
+        <div className="grid-header">
+          <h2>recent <br/> <span className="italic-accent">things</span></h2>
+          <p className="grid-subtitle">a selection of things I've built, written, or designed recently.</p>
+        </div>
+
+        <div className="bento-container">
+          {/* Bento Item 1: Project (Large) */}
+          <div className="bento-item large-card cherry-card">
+            <div className="bento-content">
+              <span className="bento-tag">Featured Project</span>
+              <h3 className="bento-title">{recentProjects[0].title}</h3>
+              <p className="bento-description">{recentProjects[0].description}</p>
+              <div className="bento-tags">
+                {recentProjects[0].tags.map(tag => (
+                  <span key={tag} className="tag-pill">{tag}</span>
+                ))}
+              </div>
+              <a href={recentProjects[0].url} target="_blank" rel="noopener noreferrer" className="bento-link">
+                View Project ↗
+              </a>
+            </div>
+          </div>
+
+          {/* Bento Item 2: Article (Tall) */}
+          <div className="bento-item tall-card cotton-card">
+            <div className="bento-content">
+              <span className="bento-tag">Writing</span>
+              <h3 className="bento-title">{recentArticles[0].title}</h3>
+              <p className="bento-description">{recentArticles[0].description}</p>
+              <span className="bento-date">
+                {new Date(recentArticles[0].published_at).toLocaleDateString('en-US', {
+                  month: 'short',
+                  year: 'numeric'
+                })}
+              </span>
+              <Link href={`/articles#${recentArticles[0].id}`} className="bento-link dark-link">
+                Read Article ↗
+              </Link>
+            </div>
+          </div>
+
+          {/* Bento Item 3: Project (Normal) */}
+          <div className="bento-item normal-card noir-card">
+            <div className="bento-content">
+              <span className="bento-tag">Project</span>
+              <h3 className="bento-title">{recentProjects[1].title}</h3>
+              <p className="bento-description">{recentProjects[1].description}</p>
+              <div className="bento-tags">
+                {recentProjects[1].tags.map(tag => (
+                  <span key={tag} className="tag-pill">{tag}</span>
+                ))}
+              </div>
+              <a href={recentProjects[1].url} className="bento-link">
+                Explore ↗
+              </a>
+            </div>
+          </div>
+
+          {/* Bento Item 4: Calligraphy Mood Block */}
+          <div className="bento-item normal-card mood-card">
+            <div className="mood-overlay"></div>
+            <div className="bento-content mood-content">
+              <span className="urdu-pattern-text">غالب</span>
+              <p className="mood-quote">"رنگِ محفل چاہتا ہے اک مکمل انقلاب"</p>
+            </div>
+          </div>
+
+          {/* Bento Item 5: Article (Normal) */}
+          <div className="bento-item large-card cotton-card">
+            <div className="bento-content">
+              <span className="bento-tag">Recent Article</span>
+              <h3 className="bento-title">{recentArticles[1].title}</h3>
+              <p className="bento-description">{recentArticles[1].description}</p>
+              <Link href={`/articles#${recentArticles[1].id}`} className="bento-link dark-link">
+                Read Thoughts ↗
+              </Link>
+            </div>
+          </div>
+
+          {/* Bento Item 6: Project (Normal) */}
+          <div className="bento-item normal-card cherry-card">
+            <div className="bento-content">
+              <span className="bento-tag">Project</span>
+              <h3 className="bento-title">{recentProjects[2].title}</h3>
+              <p className="bento-description">{recentProjects[2].description}</p>
+              <a href={recentProjects[2].url} className="bento-link">
+                View ↗
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid-actions">
+          <Link href="/projects" className="view-all-btn">
+            view all projects ↗
+          </Link>
+          <Link href="/articles" className="view-all-btn outline">
+            read all articles ↗
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }

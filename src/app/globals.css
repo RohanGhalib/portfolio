@@ -1,13 +1,30 @@
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@font-face {
+  font-family: 'Noto Nastaliq Urdu';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/noto-nastaliq-400.ttf') format('truetype');
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@font-face {
+  font-family: 'Noto Nastaliq Urdu';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/noto-nastaliq-700.ttf') format('truetype');
+}
+
+:root {
+  --cotton: #EDEBDD;
+  --cherry-red: #810100;
+  --maroon: #630000;
+  --noir-black: #1B1717;
+
+  --background: var(--cotton);
+  --foreground: var(--noir-black);
+  --border-color: rgba(27, 23, 23, 0.15);
+  --card-bg: var(--cotton);
+  --card-border: rgba(27, 23, 23, 0.12);
 }
 
 html {
@@ -26,7 +43,7 @@ body {
   flex-direction: column;
   color: var(--foreground);
   background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Apple Garamond", "Garamond", serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -42,8 +59,18 @@ a {
   text-decoration: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
+.nastaliq {
+  font-family: "Noto Nastaliq Urdu", serif !important;
+  font-optical-sizing: auto;
+  font-weight: 400 !important;
+  font-style: normal;
+  font-size: 1.15rem !important; /* Nastaliq appears smaller than Latin fonts at equivalent sizes */
+  line-height: 2.2; /* Nastaliq script needs generous line-height for descenders */
+  letter-spacing: normal !important; /* Letter spacing breaks cursive Arabic scripts */
+  opacity: 0.95 !important; /* Ensure readability */
+}
+
+.rtl {
+  direction: rtl;
+  text-align: right;
 }

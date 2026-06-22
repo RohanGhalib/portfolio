@@ -1,0 +1,511 @@
+.nav-container {
+  position: fixed;
+  top: 2rem;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  z-index: 100;
+  pointer-events: none; /* Let clicks pass through empty spaces around nav */
+}
+
+.nav-wrapper {
+  position: relative;
+  width: auto;
+  max-width: 90%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: auto; /* Re-enable pointer events for the nav itself */
+}
+
+/* Main Pill Navbar */
+.nav-pill {
+  background-color: var(--noir-black);
+  color: var(--cotton);
+  border-radius: 50px;
+  padding: 0.75rem 2.5rem;
+  display: flex;
+  align-items: center;
+  gap: 3rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  z-index: 10;
+  position: relative;
+}
+
+.nav-pill-header {
+  display: contents; /* Direct grid/flex integration on desktop */
+}
+
+.nav-pill-right {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  order: 3;
+}
+
+/* Menu Toggle Button (Hamburger) */
+.nav-menu-toggle {
+  display: none; /* Hidden on desktop */
+}
+
+.nav-brand {
+  font-family: "Apple Garamond", "Garamond", serif;
+  font-weight: bold;
+  font-size: 1.35rem;
+  font-style: italic;
+  order: 1;
+}
+
+.nav-links {
+  display: flex;
+  gap: 1.75rem;
+  font-size: 1.1rem; /* Slightly larger for serif readability */
+  order: 2;
+}
+
+.nav-links a {
+  opacity: 0.75;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  font-family: "Apple Garamond", "Garamond", serif;
+  font-weight: 500;
+}
+
+.nav-links a:hover {
+  opacity: 1;
+}
+
+/* Spotify Spinning Album Disc in Navbar */
+.spotify-disc-wrapper {
+  position: relative;
+  width: 0; /* Starts collapsed */
+  height: 32px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+              margin-left 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.5s ease,
+              transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); /* Add transition for hover scale */
+  transition-delay: 0s; /* Instant collapse when opening drawer */
+  padding: 0;
+  z-index: 12;
+  opacity: 0;
+  margin-left: 0;
+  overflow: hidden;
+}
+
+.spotify-disc-wrapper.visible {
+  width: 32px;
+  margin-left: 2rem; /* Smooth space buffer from links */
+  opacity: 1;
+  /* Slight delay after drawer is fully closed before appearing */
+  transition-delay: 0.3s;
+}
+
+.spotify-disc-wrapper.visible:hover {
+  transform: scale(1.08); /* Reduced scale from 1.15 for more subtle Apple aesthetic */
+}
+
+.spotify-disc {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  animation: spin-disc 6s linear infinite;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+}
+
+.spotify-disc.paused {
+  animation-play-state: paused;
+}
+
+.spotify-disc-hole {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background-color: var(--noir-black);
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+@keyframes spin-disc {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Spotify Pull-down Drawer Container (Clipped Overflow) */
+.spotify-drawer-container {
+  position: absolute;
+  top: 100%; /* Sits directly below the nav-pill */
+  left: 0; /* Full span of nav-wrapper to allow space for drawer shadows */
+  right: 0;
+  height: 160px; /* Increased from 120px to prevent clipping the bottom shadows */
+  overflow: hidden;
+  pointer-events: none; /* Let clicks pass to content behind when closed */
+  z-index: 5;
+  margin-top: -20px; /* Overlap with navbar pill so they look joined */
+  
+  /* Force hardware-accelerated compositing layer to guarantee overflow: hidden clips the transformed child */
+  transform: translate3d(0, 0, 0);
+  isolation: isolate;
+}
+
+.spotify-drawer {
+  margin: 0 1.5rem; /* Inset by 1.5rem on desktop to stay inside the flat center and fit text on a single line */
+  width: auto; /* Allow margin to control the width */
+  background-color: var(--maroon); /* Fallback */
+  color: var(--cotton);
+  border-bottom-left-radius: 28px;
+  border-bottom-right-radius: 28px;
+  padding: 1.35rem 2rem 0.45rem; /* Thinner vertically */
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.25);
+  pointer-events: auto; /* Re-enable pointer events for the drawer actions */
+  cursor: pointer; /* Click background to close */
+  
+  /* Slower, smooth Apple-style spring-like animation curve */
+  transform: translateY(-100%);
+  opacity: 0;
+  transition: transform 2.2s cubic-bezier(0.16, 1, 0.3, 1), 
+              opacity 2.2s cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 0.8s ease; /* Smooth fade when switching track colors */
+}
+
+/* Accelerated transition during track swap */
+.spotify-drawer.fast-transition {
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), 
+              opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 0.4s ease;
+}
+
+/* Collapse Arrow Indicator (visible on hover) */
+.spotify-drawer-arrow {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  opacity: 0;
+  transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1), 
+              transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  color: var(--cotton);
+  pointer-events: none; /* Clicks pass to drawer background */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spotify-drawer:hover .spotify-drawer-arrow {
+  opacity: 0.7;
+  transform: translateX(-50%) translateY(0);
+}
+
+.spotify-drawer.open {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.spotify-drawer-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  gap: 2rem;
+}
+
+/* Left Section: Info */
+.spotify-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0; /* Allow text children to truncate properly */
+}
+
+.spotify-drawer-disc-wrapper {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.spotify-drawer-disc {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  animation: spin-disc 6s linear infinite;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+}
+
+.spotify-drawer-disc.paused {
+  animation-play-state: paused;
+}
+
+.spotify-drawer-disc-hole {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background-color: var(--noir-black);
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.spotify-song-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0; /* Allow text children to truncate properly */
+}
+
+.spotify-label {
+  font-family: Arial, sans-serif;
+  font-size: 0.65rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  opacity: 0.6;
+}
+
+.spotify-title {
+  font-family: "Apple Garamond", "Garamond", serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap; /* Keep on a single line */
+  overflow: hidden;
+  text-overflow: ellipsis; /* Truncate beautifully if too long */
+  max-width: 450px; /* Wider limit to fit strings on single line */
+}
+
+.spotify-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-shrink: 0;
+}
+
+.spotify-btn,
+.spotify-link-btn {
+  background: transparent;
+  border: none;
+  color: var(--cotton);
+  opacity: 0.65;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
+              opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.spotify-btn:hover,
+.spotify-link-btn:hover {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+.spotify-btn.liked,
+.spotify-btn.disliked {
+  color: var(--cotton); /* Active state is pure white/cotton, not colored */
+  opacity: 1;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .nav-wrapper {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 1.25rem; /* Standard side margins on mobile */
+    box-sizing: border-box;
+  }
+
+  .nav-pill {
+    flex-direction: column;
+    align-items: stretch;
+    align-self: stretch !important; /* Override parent flex center to force stretching to full width */
+    gap: 0;
+    padding: 0.75rem 1.75rem;
+    max-height: 52px; /* Collapsed height */
+    transition: max-height 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                border-radius 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    overflow: hidden;
+    border-radius: 30px;
+    width: 100% !important; /* Stretch to fill nav-wrapper */
+    box-sizing: border-box;
+  }
+
+  .nav-pill.menu-open {
+    max-height: 330px; /* Expanded height to fit all links */
+    border-radius: 24px;
+  }
+
+  .nav-pill-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 32px; /* Matches height of brand/hamburger in collapsed state */
+  }
+
+  .nav-pill-right {
+    display: flex;
+    align-items: center;
+  }
+
+  /* Hamburger Menu Toggle Icon */
+  .nav-menu-toggle {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 20px;
+    height: 12px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    z-index: 15;
+    margin-left: 1rem;
+    flex-shrink: 0;
+  }
+
+  .nav-menu-toggle span {
+    display: block;
+    width: 100%;
+    height: 2px;
+    background-color: var(--cotton);
+    border-radius: 2px;
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+                opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+                background-color 0.4s ease;
+  }
+
+  /* Hamburger to X transitions */
+  .nav-menu-toggle.open span:nth-child(1) {
+    transform: translateY(5px) rotate(45deg);
+  }
+
+  .nav-menu-toggle.open span:nth-child(2) {
+    opacity: 0;
+    transform: scale(0);
+  }
+
+  .nav-menu-toggle.open span:nth-child(3) {
+    transform: translateY(-5px) rotate(-45deg);
+  }
+
+  /* Links Menu inside expanded pill */
+  .nav-links {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.15rem;
+    padding: 1.5rem 0 1rem;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s ease, visibility 0.4s ease;
+    width: 100%;
+  }
+
+  .nav-pill.menu-open .nav-links {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .nav-links a {
+    opacity: 0;
+    transform: translateY(15px);
+    font-size: 1.2rem;
+  }
+
+  .nav-pill.menu-open .nav-links a {
+    animation: navLinkReveal 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  /* Staggered animation delays for fluid entrance */
+  .nav-pill.menu-open .nav-links a:nth-child(1) { animation-delay: 0.08s; }
+  .nav-pill.menu-open .nav-links a:nth-child(2) { animation-delay: 0.14s; }
+  .nav-pill.menu-open .nav-links a:nth-child(3) { animation-delay: 0.20s; }
+  .nav-pill.menu-open .nav-links a:nth-child(4) { animation-delay: 0.26s; }
+  .nav-pill.menu-open .nav-links a:nth-child(5) { animation-delay: 0.32s; }
+
+  .spotify-drawer {
+    width: 80% !important;
+    margin: 0 auto !important;
+    padding: 1.5rem 1.25rem 0.5rem;
+  }
+
+  .spotify-disc-wrapper.visible {
+    margin-left: 0; /* Align directly next to toggle */
+  }
+
+  .spotify-drawer-content {
+    gap: 0.75rem;
+  }
+  
+  .spotify-drawer-disc-wrapper,
+  .spotify-drawer-disc {
+    width: 28px !important;
+    height: 28px !important;
+  }
+
+  .spotify-drawer-disc-hole {
+    width: 5px !important;
+    height: 5px !important;
+  }
+
+  .spotify-title {
+    font-size: 0.85rem;
+    max-width: 140px !important; /* Force truncation to prevent pushing the drawer wider than viewport */
+  }
+
+  .spotify-right {
+    gap: 0.5rem !important; /* Tighter gap on mobile */
+  }
+
+  .spotify-right .spotify-btn svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  .spotify-right .spotify-link-btn svg {
+    width: 22px !important;
+    height: 22px !important;
+  }
+}
+
+@media (max-width: 500px) {
+  .nav-wrapper {
+    padding: 0 0.85rem; /* Slightly tighter margins on small devices */
+  }
+
+  .spotify-drawer {
+    width: 80% !important;
+    margin: 0 auto !important;
+  }
+
+  .spotify-title {
+    max-width: 100px !important; /* Even narrower truncation for micro screens */
+  }
+}
+
+@keyframes navLinkReveal {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+
