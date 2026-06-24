@@ -174,12 +174,9 @@ a {
   width: 100%;
   height: 8.5rem;
   background-color: var(--maroon);
-  background-image: url('/bgmaroon.png');
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
   border-bottom-left-radius: 40px;
   border-bottom-right-radius: 40px;
+  overflow: hidden; /* Clips the Next.js Image component to match border radius */
   z-index: 10; /* Lower z-index so content inside pages can stack on top */
   pointer-events: none; /* Let all clicks pass through */
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);

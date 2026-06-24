@@ -1,7 +1,8 @@
 'use client';
-
+ 
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 
 export default function HeaderAccent() {
   const pathname = usePathname();
@@ -87,7 +88,18 @@ export default function HeaderAccent() {
     <div 
       className={`global-header-accent ${isHome ? 'is-home' : ''}`} 
       style={style}
-    />
+    >
+      <Image
+        src="/bgmaroon.png"
+        alt=""
+        fill
+        sizes="100vw"
+        priority
+        quality={80}
+        style={{ objectFit: 'cover', objectPosition: 'center', pointerEvents: 'none', zIndex: -1 }}
+      />
+    </div>
   );
 }
+
 
