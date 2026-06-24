@@ -41,8 +41,11 @@
   max-width: 900px; /* Made it larger */
   height: auto;
   opacity: 0;
-  animation: logoFadeIn 2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body.hero-bg-loaded .calligraphy-logo {
+  animation: logoFadeIn 2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .calligraphy-logo:hover {
@@ -57,6 +60,9 @@
   color: var(--cotton);
   opacity: 0;
   margin-top: 0.5rem; /* Closer to the logo */
+}
+
+body.hero-bg-loaded .hero-quote {
   animation: quoteFadeInUp 3s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
 }
 

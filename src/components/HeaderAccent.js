@@ -6,14 +6,24 @@ import Image from 'next/image';
 
 export default function HeaderAccent() {
   const pathname = usePathname();
-  const [isHome, setIsHome] = useState(false);
+  const isHome = pathname === '/';
   const [customHeight, setCustomHeight] = useState(null);
+  const [bgLoaded, setBgLoaded] = useState(false);
 
   useEffect(() => {
-    const isHomepage = pathname === '/';
-    setIsHome(isHomepage);
+    // If homepage, we wait for both background image load and hero height resolution.
+    // If not homepage, background image load is enough to trigger transition.
+    const ready = isHome ? (bgLoaded && customHeight !== null) : bgLoaded;
+    
+    if (ready) {
+      document.body.classList.add('hero-bg-loaded');
+    } else {
+      document.body.classList.remove('hero-bg-loaded');
+    }
+  }, [bgLoaded, customHeight, isHome]);
 
-    if (!isHomepage) {
+  useEffect(() => {
+    if (!isHome) {
       setCustomHeight(null);
       return;
     }
@@ -80,7 +90,7 @@ export default function HeaderAccent() {
         bodyObserver.disconnect();
       }
     };
-  }, [pathname]);
+  }, [isHome, pathname]);
 
   const style = customHeight ? { height: customHeight } : {};
 
@@ -96,6 +106,7 @@ export default function HeaderAccent() {
         sizes="100vw"
         priority
         quality={80}
+        onLoad={() => setBgLoaded(true)}
         style={{ objectFit: 'cover', objectPosition: 'center', pointerEvents: 'none', zIndex: -1 }}
       />
     </div>
