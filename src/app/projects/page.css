@@ -1,7 +1,7 @@
 .projects-container {
   min-height: 100vh;
   background-color: var(--cotton);
-  padding: 10rem 2rem 6rem;
+  padding: 13rem 2rem 6rem;
 }
 
 .page-header {
@@ -190,7 +190,7 @@
 
 @media (max-width: 768px) {
   .projects-container {
-    padding: 8rem 1.5rem 4rem;
+    padding: 10.5rem 1.5rem 4rem;
   }
   
   .page-title {

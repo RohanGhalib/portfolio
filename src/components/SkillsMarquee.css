@@ -1,7 +1,7 @@
 .skills-marquee-container {
   position: relative;
   background-color: var(--background);
-  padding: 6rem 0;
+  padding: 3.5rem 0;
   overflow: hidden;
 }
 
@@ -40,6 +40,8 @@
 .marquee-content-wrapper {
   position: relative;
   width: 100%;
+  mask-image: linear-gradient(to right, transparent 0%, black 15%, black 85%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 15%, black 85%, transparent 100%);
 }
 
 .marquee-content {
@@ -54,7 +56,12 @@
   gap: 1rem;
   will-change: transform; /* Hint for GPU acceleration */
   /* Prevent interaction clipping on fast scroll, reduced padding */
-  padding: 0.15rem 0; 
+  padding: 0.15rem 0;
+}
+
+.marquee-row-content {
+  display: flex;
+  gap: 1rem;
 }
 
 .marquee-badge {
@@ -88,31 +95,17 @@
   transform: scale(0.9);
 }
 
-/* Fades to make edges smooth */
+/* Fades hidden in favor of CSS mask-image */
 .marquee-fade-left,
 .marquee-fade-right {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 15vw;
-  pointer-events: none;
-  z-index: 2;
-}
-
-.marquee-fade-left {
-  left: 0;
-  background: linear-gradient(to right, var(--background) 0%, transparent 100%);
-}
-
-.marquee-fade-right {
-  right: 0;
-  background: linear-gradient(to left, var(--background) 0%, transparent 100%);
+  display: none;
 }
 
 /* Mobile Adjustments */
 @media (max-width: 768px) {
   .skills-marquee-container {
-    height: 120vh; /* slightly shorter on mobile */
+    height: auto;
+    padding: 3rem 0;
   }
   
   .marquee-header h2 {

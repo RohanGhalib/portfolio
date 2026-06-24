@@ -1,7 +1,7 @@
 .design-container {
   min-height: 100vh;
   background-color: var(--cotton);
-  padding: 10rem 2rem 6rem;
+  padding: 13rem 2rem 6rem;
 }
 
 .page-header {
@@ -147,5 +147,11 @@
     opacity: 1;
     transform: translateY(0);
     padding: 1.5rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .design-container {
+    padding: 10.5rem 1.5rem 4rem;
   }
 }

@@ -21,7 +21,6 @@ export default async function Design() {
     <div className="design-container">
       <header className="page-header">
         <div className="header-content">
-          <Link href="/" className="back-link">← back home</Link>
           <h1 className="page-title">
             visual <br/>
             <span className="italic-accent">design</span>

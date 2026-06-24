@@ -12,33 +12,43 @@ export default function Articles() {
   const [filteredArticles, setFilteredArticles] = useState([]);
   const [secretArticleData, setSecretArticleData] = useState({ title: '', content: '' });
   const [showSecret, setShowSecret] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   // Fetch articles and secrets on load
   useEffect(() => {
     const fetchArticles = async () => {
-      const { data } = await supabase
-        .from('articles')
-        .select('*')
-        .order('published_at', { ascending: false });
-      
-      if (data && data.length > 0) {
-        setArticles(data);
-        setFilteredArticles(data);
-      } else {
+      setIsLoading(true);
+      try {
+        const { data } = await supabase
+          .from('articles')
+          .select('*')
+          .order('published_at', { ascending: false });
+        
+        if (data && data.length > 0) {
+          setArticles(data);
+          setFilteredArticles(data);
+        } else {
+          setArticles(mockArticles);
+          setFilteredArticles(mockArticles);
+        }
+
+        const { data: secretSetting } = await supabase
+          .from('settings')
+          .select('value')
+          .eq('key', 'secret_article')
+          .maybeSingle();
+        
+        if (secretSetting && secretSetting.value) {
+          setSecretArticleData(secretSetting.value);
+        } else {
+          setSecretArticleData(secretArticle);
+        }
+      } catch (err) {
+        console.error("Error loading articles:", err);
         setArticles(mockArticles);
         setFilteredArticles(mockArticles);
-      }
-
-      const { data: secretSetting } = await supabase
-        .from('settings')
-        .select('value')
-        .eq('key', 'secret_article')
-        .maybeSingle();
-      
-      if (secretSetting && secretSetting.value) {
-        setSecretArticleData(secretSetting.value);
-      } else {
-        setSecretArticleData(secretArticle);
+      } finally {
+        setIsLoading(false);
       }
     };
     
@@ -88,7 +98,6 @@ export default function Articles() {
     <div className="articles-container">
       <header className="page-header">
         <div className="header-content">
-          <Link href="/" className="back-link">← back home</Link>
           <h1 className="page-title">
             written <br/>
             <span className="italic-accent">thoughts</span>
@@ -129,7 +138,16 @@ export default function Articles() {
           </div>
         ) : (
           <div className="articles-grid">
-            {filteredArticles.length > 0 ? (
+            {isLoading ? (
+              <div className="articles-loader-container">
+                {/* Reserved space for unique loading indicator */}
+                <div className="articles-loader">
+                  <span className="dot"></span>
+                  <span className="dot"></span>
+                  <span className="dot"></span>
+                </div>
+              </div>
+            ) : filteredArticles.length > 0 ? (
               filteredArticles.map((article) => (
                 <div key={article.id} id={article.id} className="article-card">
                   <div className="article-meta">

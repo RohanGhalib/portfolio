@@ -1,8 +1,20 @@
+.footer-pattern-separator {
+  width: 100%;
+  height: 48px; /* Slightly taller for detail visibility */
+  background-image: url('/patternblock.png');
+  background-repeat: repeat-x;
+  background-size: auto 100%;
+  background-position: center bottom;
+  margin: 0;
+  display: block;
+  opacity: 0.95;
+}
+
 .footer-section {
   padding: 4rem 2rem 6rem;
   background-color: var(--noir-black);
   color: var(--cotton);
-  margin-top: 4rem;
+  margin-top: 0;
 }
 
 .footer-content {
@@ -77,8 +89,13 @@
 }
 
 @media (max-width: 768px) {
+  .footer-pattern-separator {
+    height: 36px;
+    margin: 0;
+  }
   .footer-details {
     flex-direction: column;
     gap: 2rem;
   }
 }
+

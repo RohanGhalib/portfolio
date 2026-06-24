@@ -20,7 +20,6 @@ export default async function Projects() {
     <div className="projects-container">
       <header className="page-header">
         <div className="header-content">
-          <Link href="/" className="back-link">← back home</Link>
           <h1 className="page-title">
             selected <br/>
             <span className="italic-accent">projects</span>

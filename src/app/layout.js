@@ -3,6 +3,7 @@ import "./globals.css";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import UrduAutoDetector from "@/components/UrduAutoDetector";
+import HeaderAccent from "@/components/HeaderAccent";
 
 const greatVibes = Great_Vibes({
   weight: '400',
@@ -20,6 +21,7 @@ export default function RootLayout({ children }) {
     <html lang="en" className={greatVibes.variable}>
       <body>
         <UrduAutoDetector />
+        <HeaderAccent />
         <Navigation />
         <main>{children}</main>
         <Footer />

@@ -24,10 +24,10 @@
   background-color: var(--noir-black);
   color: var(--cotton);
   border-radius: 50px;
-  padding: 0.75rem 2.5rem;
+  padding: 0.85rem 2rem;
   display: flex;
   align-items: center;
-  gap: 3rem;
+  gap: 2.2rem;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
   z-index: 10;
   position: relative;
@@ -52,15 +52,15 @@
 .nav-brand {
   font-family: "Apple Garamond", "Garamond", serif;
   font-weight: bold;
-  font-size: 1.35rem;
+  font-size: 1.62rem;
   font-style: italic;
   order: 1;
 }
 
 .nav-links {
   display: flex;
-  gap: 1.75rem;
-  font-size: 1.1rem; /* Slightly larger for serif readability */
+  gap: 1.4rem;
+  font-size: 1.32rem;
   order: 2;
 }
 
@@ -79,7 +79,7 @@
 .spotify-disc-wrapper {
   position: relative;
   width: 0; /* Starts collapsed */
-  height: 32px;
+  height: 36px;
   background: transparent;
   border: none;
   cursor: pointer;
@@ -99,8 +99,8 @@
 }
 
 .spotify-disc-wrapper.visible {
-  width: 32px;
-  margin-left: 2rem; /* Smooth space buffer from links */
+  width: 36px;
+  margin-left: 1.2rem; /* Smooth space buffer from links */
   opacity: 1;
   /* Slight delay after drawer is fully closed before appearing */
   transition-delay: 0.3s;
@@ -111,8 +111,8 @@
 }
 
 .spotify-disc {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   object-fit: cover;
   animation: spin-disc 6s linear infinite;
@@ -126,8 +126,8 @@
 
 .spotify-disc-hole {
   position: absolute;
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   background-color: var(--noir-black);
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.2);
@@ -356,6 +356,10 @@
     height: 32px; /* Matches height of brand/hamburger in collapsed state */
   }
 
+  .nav-brand {
+    font-size: 1.35rem; /* Keep original size on mobile */
+  }
+
   .nav-pill-right {
     display: flex;
     align-items: center;
@@ -507,5 +511,76 @@
     transform: translateY(0) scale(1);
   }
 }
+
+/* Brand Dot Loading Typing Effect */
+.brand-dot-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.brand-dot {
+  display: inline-block;
+}
+
+/* Extra dots are positioned absolutely so they don't affect layout flow */
+.brand-dot.extra-dot {
+  position: absolute;
+  opacity: 0;
+  transform: scale(0.5);
+  pointer-events: none;
+  /* Smooth exit fade/scale with no delay */
+  transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Staggered left alignments next to the first dot */
+.brand-dot.extra-dot:nth-child(2) {
+  left: 0.3em;
+}
+
+.brand-dot.extra-dot:nth-child(3) {
+  left: 0.6em;
+}
+
+/* Active loading state: reveal extra dots with staggered transition delays */
+.nav-brand.loading .brand-dot.extra-dot {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.nav-brand.loading .brand-dot.extra-dot:nth-child(2) {
+  transition-delay: 0.15s;
+}
+
+.nav-brand.loading .brand-dot.extra-dot:nth-child(3) {
+  transition-delay: 0.3s;
+}
+
+/* Staggered bouncing animation (only runs when loading class is present) */
+.nav-brand.loading .brand-dot {
+  animation: appleDotBounce 1.4s infinite cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.nav-brand.loading .brand-dot:nth-child(1) {
+  animation-delay: 0s;
+}
+
+.nav-brand.loading .brand-dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.nav-brand.loading .brand-dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes appleDotBounce {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+  30% {
+    transform: translate(1px, -4px); /* Slanted bounce to match the Garamond Italic angle */
+  }
+}
+
 
 

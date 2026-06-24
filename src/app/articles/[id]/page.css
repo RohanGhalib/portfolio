@@ -2,7 +2,7 @@
   min-height: 100vh;
   background-color: var(--cotton);
   color: var(--noir-black);
-  padding: 10rem 2rem 6rem;
+  padding: 13rem 2rem 6rem;
 }
 
 .article-header {
@@ -197,7 +197,7 @@
 /* Responsive adjustments */
 @media (max-width: 768px) {
   .article-reader-container {
-    padding: 8rem 1.5rem 4rem;
+    padding: 10.5rem 1.5rem 4rem;
   }
   .article-title {
     font-size: 2.5rem;

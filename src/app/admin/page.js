@@ -389,7 +389,6 @@ export default function Admin() {
     return (
       <div className="admin-container">
         <header className="page-header" style={{ textAlign: 'center' }}>
-          <Link href="/" className="back-link">← back home</Link>
           <h1 className="page-title" style={{ fontSize: '4rem', marginTop: '2rem' }}>
             admin <span className="italic-accent">access</span>
           </h1>
@@ -434,8 +433,7 @@ export default function Admin() {
     <div className="admin-container">
       <header className="page-header">
         <div className="header-content">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Link href="/" className="back-link">← back home</Link>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
             <button onClick={handleLogout} className="cancel-btn" style={{ padding: '0.5rem 1.2rem', fontSize: '0.8rem' }}>
               Sign Out
             </button>

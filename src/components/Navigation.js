@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import './Navigation.css';
 
@@ -110,6 +111,81 @@ function getAccentColorFromImage(imageUrl, callback) {
 }
 
 export default function Navigation() {
+  const pathname = usePathname();
+  const [isNavigating, setIsNavigating] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
+
+  // Set navigating to false when pathname changes
+  useEffect(() => {
+    setIsNavigating(false);
+  }, [pathname]);
+
+  // Intercept click events to detect page navigation
+  useEffect(() => {
+    const handleLinkClick = (e) => {
+      let target = e.target;
+      while (target && target.parentNode) {
+        if (target.tagName === 'A') break;
+        target = target.parentNode;
+      }
+
+      if (!target || target.tagName !== 'A') return;
+
+      const href = target.getAttribute('href');
+      if (!href) return;
+
+      if (
+        href.startsWith('http') || 
+        href.startsWith('//') || 
+        href.startsWith('mailto:') || 
+        href.startsWith('tel:') || 
+        href.startsWith('#') ||
+        target.target === '_blank' ||
+        e.metaKey || 
+        e.ctrlKey || 
+        e.shiftKey || 
+        e.altKey || 
+        e.button !== 0
+      ) {
+        return;
+      }
+
+      try {
+        const targetUrl = new URL(href, window.location.href);
+        const currentUrl = new URL(window.location.href);
+
+        if (
+          targetUrl.origin === currentUrl.origin && 
+          targetUrl.pathname !== currentUrl.pathname
+        ) {
+          setIsNavigating(true);
+        }
+      } catch (err) {
+        // Ignore
+      }
+    };
+
+    document.addEventListener('click', handleLinkClick);
+    return () => {
+      document.removeEventListener('click', handleLinkClick);
+    };
+  }, []);
+
+  // Listen for global loading/processing events
+  useEffect(() => {
+    const handleProcessing = (e) => {
+      if (e.detail && typeof e.detail.loading === 'boolean') {
+        setIsProcessing(e.detail.loading);
+      }
+    };
+    window.addEventListener('app-loading', handleProcessing);
+    return () => {
+      window.removeEventListener('app-loading', handleProcessing);
+    };
+  }, []);
+
+  const isLoading = isNavigating || isProcessing;
+
   const [song, setSong] = useState({
     title: "Nothing Playing",
     artist: "Strings",
@@ -251,8 +327,15 @@ export default function Navigation() {
         {/* Main Navbar Pill */}
         <div className={`nav-pill ${isMenuOpen ? 'menu-open' : ''}`}>
           <div className="nav-pill-header">
-            <div className="nav-brand">
-              <Link href="/" onClick={() => setIsMenuOpen(false)}>rohan.</Link>
+            <div className={`nav-brand ${isLoading ? 'loading' : ''}`}>
+              <Link href="/" onClick={() => setIsMenuOpen(false)}>
+                rohan
+                <span className="brand-dot-wrapper">
+                  <span className="brand-dot">.</span>
+                  <span className="brand-dot extra-dot">.</span>
+                  <span className="brand-dot extra-dot">.</span>
+                </span>
+              </Link>
             </div>
             
             <div className="nav-pill-right">

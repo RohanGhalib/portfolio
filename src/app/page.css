@@ -6,18 +6,16 @@
 
 .hero-section {
   position: relative;
-  padding: 8rem 2rem 6rem;
-  background-color: var(--maroon);
+  z-index: 20; /* Sit on top of the global header accent */
+  padding: 6.5rem 2rem 4rem;
+  background-color: transparent; /* Transparent background to reveal the expanding global banner */
   color: var(--cotton);
-  border-bottom-left-radius: 80px;
-  border-bottom-right-radius: 80px;
   margin-bottom: 4rem;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  min-height: 55vh; /* Reduced height so bottom curves are visible in initial frame */
-  box-shadow: inset 0 -10px 30px rgba(0, 0, 0, 0.15);
+  min-height: 55vh; /* Matches the expanded header height */
 }
 
 .hero-content {
@@ -28,7 +26,7 @@
   flex-direction: column;
   align-items: center;
   gap: 1.5rem; /* Reduced gap to bring caption closer to the logo */
-  margin-top: 3.5rem; /* Push content down to avoid collision with floating navbar and open Spotify drawer */
+  margin-top: 1.5rem; /* Push content down slightly but keep it higher to avoid collision */
 }
 
 .calligraphy-logo-container {
@@ -342,7 +340,7 @@
     border-bottom-left-radius: 40px;
     border-bottom-right-radius: 40px;
     min-height: 60vh;
-    padding: 8rem 1.5rem 5rem;
+    padding: 6.5rem 1.5rem 4rem;
   }
   
   .work-grid {
@@ -373,5 +371,19 @@
   
   .view-all-btn {
     text-align: center;
+  }
+}
+
+/* Home Page About Section Spacing Override */
+.home-container .about-container {
+  padding-top: 1rem;
+  padding-bottom: 3.5rem;
+  min-height: auto;
+}
+
+@media (max-width: 768px) {
+  .home-container .about-container {
+    padding-top: 0.5rem;
+    padding-bottom: 2.5rem;
   }
 }
