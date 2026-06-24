@@ -27,7 +27,10 @@ export default function Admin() {
   // Articles state
   const [articles, setArticles] = useState([]);
   const [editingArticle, setEditingArticle] = useState(null);
-  const [newArticle, setNewArticle] = useState({ title: '', description: '', content: '', spotify_track_id: '', type: 'essay', rtl: false });
+  const [newArticle, setNewArticle] = useState({ title: '', description: '', content: '', spotify_track_id: '', audio_url: '', type: 'essay', rtl: false });
+  const [audioFile, setAudioFile] = useState(null);
+  const [editAudioFile, setEditAudioFile] = useState(null);
+  const [uploadingState, setUploadingState] = useState({ active: false, progress: 0, label: '' });
 
   // Handle Authentication State Changes
   useEffect(() => {
@@ -100,17 +103,47 @@ export default function Admin() {
   };
 
   // Upload Cover Image Helper
-  const uploadCoverImage = async (file, projectId) => {
+  const uploadCoverImage = async (file, projectId, onProgress) => {
     const fileExt = file.name.split('.').pop();
     const fileName = `${projectId}-${Date.now()}-cover.${fileExt}`;
     const filePath = `projects/${fileName}`;
 
-    const { error: uploadError } = await supabase.storage
+    const { data, error: uploadError } = await supabase.storage
       .from('portfolio')
-      .upload(filePath, file, { upsert: true });
+      .upload(filePath, file, { 
+        upsert: true,
+        onUploadProgress: onProgress
+      });
 
     if (uploadError) {
-      throw new Error(`Cover image upload failed: ${uploadError.message}`);
+      console.error("Supabase Storage Cover Upload Error Details:", uploadError);
+      throw new Error(`Cover image upload failed: ${uploadError.message || JSON.stringify(uploadError)}`);
+    }
+
+    const { data: { publicUrl } } = supabase.storage
+      .from('portfolio')
+      .getPublicUrl(filePath);
+
+    return publicUrl;
+  };
+
+  // Upload Audio Helper
+  const uploadAudioFile = async (file, articleId, onProgress) => {
+    const fileExt = file.name.split('.').pop();
+    const fileName = `${articleId}-${Date.now()}-audio.${fileExt}`;
+    const filePath = `audio/${fileName}`;
+
+    const { data, error: uploadError } = await supabase.storage
+      .from('portfolio')
+      .upload(filePath, file, { 
+        contentType: 'audio/mpeg',
+        upsert: false,
+        onUploadProgress: onProgress
+      });
+
+    if (uploadError) {
+      console.error("Supabase Storage Audio Upload Error Details:", uploadError);
+      throw new Error(`Audio upload failed: ${uploadError.message || JSON.stringify(uploadError)}`);
     }
 
     const { data: { publicUrl } } = supabase.storage
@@ -129,7 +162,11 @@ export default function Admin() {
     try {
       let coverUrl = null;
       if (coverFile) {
-        coverUrl = await uploadCoverImage(coverFile, projectId);
+        setUploadingState({ active: true, progress: 0, label: 'Uploading project cover image...' });
+        coverUrl = await uploadCoverImage(coverFile, projectId, (progressEvent) => {
+          const percent = Math.round((progressEvent.loaded / progressEvent.total) * 100);
+          setUploadingState(prev => ({ ...prev, progress: percent }));
+        });
       }
 
       const newDbProject = {
@@ -158,6 +195,8 @@ export default function Admin() {
       fetchProjects();
     } catch (err) {
       alert(err.message);
+    } finally {
+      setUploadingState({ active: false, progress: 0, label: '' });
     }
   };
 
@@ -189,7 +228,11 @@ export default function Admin() {
     try {
       let coverUrl = editingProject.cover_url;
       if (editCoverFile) {
-        coverUrl = await uploadCoverImage(editCoverFile, editingProject.id);
+        setUploadingState({ active: true, progress: 0, label: 'Uploading new project cover image...' });
+        coverUrl = await uploadCoverImage(editCoverFile, editingProject.id, (progressEvent) => {
+          const percent = Math.round((progressEvent.loaded / progressEvent.total) * 100);
+          setUploadingState(prev => ({ ...prev, progress: percent }));
+        });
       }
 
       const updatedFields = {
@@ -212,6 +255,8 @@ export default function Admin() {
       fetchProjects();
     } catch (err) {
       alert(err.message);
+    } finally {
+      setUploadingState({ active: false, progress: 0, label: '' });
     }
   };
 
@@ -220,26 +265,45 @@ export default function Admin() {
     e.preventDefault();
     const articleId = newArticle.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     
-    const newDbArticle = {
-      id: articleId,
-      title: newArticle.title,
-      description: newArticle.description,
-      content: newArticle.content,
-      spotify_track_id: newArticle.spotify_track_id || null,
-      published_at: new Date().toISOString(),
-      type: newArticle.type || 'essay',
-      rtl: newArticle.rtl || false
-    };
+    try {
+      let audioUrl = newArticle.audio_url || null;
+      if (audioFile) {
+        setUploadingState({ active: true, progress: 0, label: 'Uploading article audio file...' });
+        audioUrl = await uploadAudioFile(audioFile, articleId, (progressEvent) => {
+          const percent = Math.round((progressEvent.loaded / progressEvent.total) * 100);
+          setUploadingState(prev => ({ ...prev, progress: percent }));
+        });
+      }
 
-    const { error } = await supabase
-      .from('articles')
-      .insert(newDbArticle);
+      const newDbArticle = {
+        id: articleId,
+        title: newArticle.title,
+        description: newArticle.description,
+        content: newArticle.content,
+        spotify_track_id: newArticle.spotify_track_id || null,
+        audio_url: audioUrl,
+        published_at: new Date().toISOString(),
+        type: newArticle.type || 'essay',
+        rtl: newArticle.rtl || false
+      };
 
-    if (error) {
-      alert(`Error publishing article: ${error.message}`);
-    } else {
-      setNewArticle({ title: '', description: '', content: '', spotify_track_id: '', type: 'essay', rtl: false });
+      const { error } = await supabase
+        .from('articles')
+        .insert(newDbArticle);
+
+      if (error) throw error;
+
+      setNewArticle({ title: '', description: '', content: '', spotify_track_id: '', audio_url: '', type: 'essay', rtl: false });
+      setAudioFile(null);
+      
+      const fileInput = document.getElementById('article-audio-input');
+      if (fileInput) fileInput.value = '';
+
       fetchArticles();
+    } catch (err) {
+      alert(`Error publishing article: ${err.message}`);
+    } finally {
+      setUploadingState({ active: false, progress: 0, label: '' });
     }
   };
 
@@ -262,32 +326,53 @@ export default function Admin() {
     setEditingArticle({
       ...article,
       type: article.type || 'essay',
-      rtl: article.rtl || false
+      rtl: article.rtl || false,
+      audio_url: article.audio_url || ''
     });
+    setEditAudioFile(null);
   };
 
   const handleUpdateArticle = async (e) => {
     e.preventDefault();
     
-    const updatedFields = {
-      title: editingArticle.title,
-      description: editingArticle.description,
-      content: editingArticle.content,
-      spotify_track_id: editingArticle.spotify_track_id || null,
-      type: editingArticle.type || 'essay',
-      rtl: editingArticle.rtl || false
-    };
+    try {
+      let audioUrl = editingArticle.audio_url || null;
+      if (editAudioFile) {
+        setUploadingState({ active: true, progress: 0, label: 'Uploading new article audio file...' });
+        audioUrl = await uploadAudioFile(editAudioFile, editingArticle.id, (progressEvent) => {
+          const percent = Math.round((progressEvent.loaded / progressEvent.total) * 100);
+          setUploadingState(prev => ({ ...prev, progress: percent }));
+        });
+      }
 
-    const { error } = await supabase
-      .from('articles')
-      .update(updatedFields)
-      .eq('id', editingArticle.id);
+      const updatedFields = {
+        title: editingArticle.title,
+        description: editingArticle.description,
+        content: editingArticle.content,
+        spotify_track_id: editingArticle.spotify_track_id || null,
+        audio_url: audioUrl,
+        type: editingArticle.type || 'essay',
+        rtl: editingArticle.rtl || false
+      };
 
-    if (error) {
-      alert(`Error updating article: ${error.message}`);
-    } else {
+      const { error } = await supabase
+        .from('articles')
+        .update(updatedFields)
+        .eq('id', editingArticle.id);
+
+      if (error) throw error;
+
       setEditingArticle(null);
+      setEditAudioFile(null);
+      
+      const fileInput = document.getElementById('edit-article-audio-input');
+      if (fileInput) fileInput.value = '';
+
       fetchArticles();
+    } catch (err) {
+      alert(`Error updating article: ${err.message}`);
+    } finally {
+      setUploadingState({ active: false, progress: 0, label: '' });
     }
   };
 
@@ -587,6 +672,29 @@ export default function Admin() {
                   />
                 </div>
                 <div className="form-field">
+                  <label>Audio File Link (R2 / External MP3 URL)</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. https://r2.rohanghalib.com/audio/song.mp3"
+                    value={editingArticle.audio_url || ''}
+                    onChange={(e) => setEditingArticle({...editingArticle, audio_url: e.target.value})}
+                  />
+                </div>
+                <div className="form-field">
+                  <label>Or Upload MP3 File (saved to Supabase Storage)</label>
+                  <input
+                    id="edit-article-audio-input"
+                    type="file"
+                    accept="audio/mpeg,audio/mp3,audio/*"
+                    onChange={(e) => setEditAudioFile(e.target.files[0])}
+                  />
+                  {editingArticle.audio_url && (
+                    <span style={{ fontSize: '0.8rem', color: 'green', marginTop: '0.25rem', display: 'block' }}>
+                      Current audio linked: <a href={editingArticle.audio_url} target="_blank" rel="noreferrer">Listen</a>
+                    </span>
+                  )}
+                </div>
+                <div className="form-field">
                   <label>Content (Markdown & HTML support)</label>
                   <textarea
                     placeholder="Content (Markdown & HTML support)"
@@ -678,6 +786,24 @@ export default function Admin() {
                   />
                 </div>
                 <div className="form-field">
+                  <label>Audio File Link (R2 / External MP3 URL)</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. https://r2.rohanghalib.com/audio/song.mp3"
+                    value={newArticle.audio_url || ''}
+                    onChange={(e) => setNewArticle({...newArticle, audio_url: e.target.value})}
+                  />
+                </div>
+                <div className="form-field">
+                  <label>Or Upload MP3 File (saved to Supabase Storage)</label>
+                  <input
+                    id="article-audio-input"
+                    type="file"
+                    accept="audio/mpeg,audio/mp3,audio/*"
+                    onChange={(e) => setAudioFile(e.target.files[0])}
+                  />
+                </div>
+                <div className="form-field">
                   <label>Content (Markdown & HTML support)</label>
                   <textarea
                     placeholder="Content (Markdown & HTML support)"
@@ -712,6 +838,22 @@ export default function Admin() {
           </div>
         )}
       </div>
+
+      {uploadingState.active && (
+        <div className="upload-progress-toast">
+          <div className="toast-header">
+            <span className="toast-spinner"></span>
+            <span className="toast-label">{uploadingState.label}</span>
+            <span className="toast-percentage">{uploadingState.progress}%</span>
+          </div>
+          <div className="toast-progress-bar-bg">
+            <div 
+              className="toast-progress-bar-fill" 
+              style={{ width: `${uploadingState.progress}%` }}
+            ></div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

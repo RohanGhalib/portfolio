@@ -62,7 +62,7 @@ async function setupStorage() {
     if (!exists) {
       const { error: createError } = await supabase.storage.createBucket(BUCKET_NAME, {
         public: true,
-        allowedMimeTypes: ['image/png', 'image/jpeg', 'image/svg+xml', 'image/webp'],
+        allowedMimeTypes: ['image/png', 'image/jpeg', 'image/svg+xml', 'image/webp', 'audio/mpeg', 'audio/mp3'],
       });
       if (createError) {
         console.warn(`Note: Could not create bucket: ${createError.message}. Ensure it is created manually in Supabase Console.`);

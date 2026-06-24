@@ -108,33 +108,15 @@ function formatTime(ms) {
   return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
 }
 
-export default function ArticleSpotifyPlayer({ trackId }) {
+export default function ArticleSpotifyPlayer({ trackId, audioUrl }) {
   const [track, setTrack] = useState(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState({ position: 0, duration: 0 });
-  const [showLoginPrompt, setShowLoginPrompt] = useState(false);
   const [accentColor, setAccentColor] = useState('#1E1E1E');
-  const [embedController, setEmbedController] = useState(null);
   const waveformRef = useRef(null);
+  const audioRef = useRef(null);
 
-  // Load the Spotify Embed script once
-  useEffect(() => {
-    if (!trackId) return;
-
-    if (typeof window !== 'undefined' && !window.onSpotifyIframeApiReady) {
-      window.onSpotifyIframeApiReady = (IFrameAPI) => {
-        window.spotifyIframeAPI = IFrameAPI;
-        window.dispatchEvent(new Event('spotify-iframe-api-ready'));
-      };
-
-      const script = document.createElement('script');
-      script.src = "https://open.spotify.com/embed/iframe-api/v1";
-      script.async = true;
-      document.body.appendChild(script);
-    }
-  }, [trackId]);
-
-  // Fetch track metadata and initialize IFrame controller
+  // Fetch track metadata
   useEffect(() => {
     if (!trackId) return;
 
@@ -154,55 +136,15 @@ export default function ArticleSpotifyPlayer({ trackId }) {
           artist: data.artist,
           albumArt: data.albumImageUrl,
           spotifyUrl: data.spotifyUrl,
-          previewUrl: data.previewUrl
+          durationMs: data.durationMs
         });
 
         getAccentColorFromImage(data.albumImageUrl, (color) => {
           if (active) setAccentColor(color);
         });
 
-        const initController = () => {
-          const container = document.getElementById(`spotify-hidden-player-${trackId}`);
-          if (!container) return;
-
-          container.innerHTML = '';
-          const embedEl = document.createElement('div');
-          container.appendChild(embedEl);
-
-          window.spotifyIframeAPI.createController(embedEl, {
-            uri: `spotify:track:${trackId}`,
-            width: '100%',
-            height: '80px'
-          }, (controller) => {
-            if (!active) return;
-            setEmbedController(controller);
-
-            controller.addListener('playback_update', (event) => {
-              if (!active) return;
-              const { isPaused, duration, position } = event.data;
-              setIsPlaying(!isPaused);
-              setProgress({ position, duration });
-
-              // If a guest's 30s preview completes, show the login prompt
-              if (isPaused && position > 29000 && duration === 30000) {
-                setShowLoginPrompt(true);
-              }
-            });
-          });
-        };
-
-        if (window.spotifyIframeAPI) {
-          initController();
-        } else {
-          const handleReady = () => {
-            initController();
-            window.removeEventListener('spotify-iframe-api-ready', handleReady);
-          };
-          window.addEventListener('spotify-iframe-api-ready', handleReady);
-        }
-
       } catch (err) {
-        console.error("Failed to load in-page track details:", err);
+        console.error("Failed to load track metadata:", err);
       }
     };
 
@@ -210,47 +152,87 @@ export default function ArticleSpotifyPlayer({ trackId }) {
 
     return () => {
       active = false;
-      if (embedController) {
-        try {
-          embedController.pause();
-        } catch (e) {}
-      }
     };
-  }, [trackId, embedController === null]);
+  }, [trackId]);
+
+  // Reset playback state if track or audioUrl changes
+  useEffect(() => {
+    setIsPlaying(false);
+    setProgress({ position: 0, duration: 0 });
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+    }
+  }, [trackId, audioUrl]);
 
   const handlePlayPause = () => {
-    if (!embedController) return;
+    if (!audioUrl || !audioRef.current) return;
     if (isPlaying) {
-      embedController.pause();
+      audioRef.current.pause();
+      setIsPlaying(false);
     } else {
-      setShowLoginPrompt(false);
-      embedController.play();
+      audioRef.current.play().then(() => {
+        setIsPlaying(true);
+      }).catch(err => {
+        console.error("Audio playback failed:", err);
+      });
     }
   };
 
   const handleSeek = (e) => {
-    if (!embedController || !progress.duration || !waveformRef.current) return;
+    if (!audioUrl || !progress.duration || !waveformRef.current || !audioRef.current) return;
 
     const rect = waveformRef.current.getBoundingClientRect();
     const clickX = e.clientX - rect.left;
     const percentage = Math.max(0, Math.min(1, clickX / rect.width));
     const newPositionMs = percentage * progress.duration;
 
-    embedController.seek(Math.floor(newPositionMs / 1000));
+    audioRef.current.currentTime = newPositionMs / 1000;
     setProgress(prev => ({ ...prev, position: newPositionMs }));
+  };
+
+  const handleTimeUpdate = () => {
+    if (audioRef.current) {
+      setProgress(prev => ({
+        ...prev,
+        position: audioRef.current.currentTime * 1000
+      }));
+    }
+  };
+
+  const handleLoadedMetadata = () => {
+    if (audioRef.current) {
+      setProgress(prev => ({
+        ...prev,
+        duration: audioRef.current.duration * 1000
+      }));
+    }
+  };
+
+  const handleEnded = () => {
+    setIsPlaying(false);
+    setProgress(prev => ({
+      ...prev,
+      position: 0
+    }));
   };
 
   if (!trackId || !track) return null;
 
-  const progressRatio = progress.duration ? progress.position / progress.duration : 0;
+  const durationToShow = progress.duration || track.durationMs || 180000;
+  const progressRatio = durationToShow ? progress.position / durationToShow : 0;
 
   return (
     <div className="article-player-outer">
-      {/* Hidden element for Spotify SDK mount */}
-      <div 
-        id={`spotify-hidden-player-${trackId}`} 
-        style={{ position: 'absolute', width: '1px', height: '1px', opacity: 0.001, left: '-9999px', pointerEvents: 'none' }}
-      ></div>
+      {/* HTML5 Audio element */}
+      <audio
+        ref={audioRef}
+        src={audioUrl || undefined}
+        onTimeUpdate={handleTimeUpdate}
+        onLoadedMetadata={handleLoadedMetadata}
+        onEnded={handleEnded}
+        preload="metadata"
+      />
 
       <div 
         className="article-player-card" 
@@ -276,28 +258,30 @@ export default function ArticleSpotifyPlayer({ trackId }) {
 
           {/* Audio controls + Spectrum waveform */}
           <div className="player-controls-section">
-            <button 
-              className={`player-control-btn ${isPlaying ? 'playing' : ''}`}
-              onClick={handlePlayPause}
-              aria-label={isPlaying ? "Pause theme track" : "Play theme track"}
-            >
-              {isPlaying ? (
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
-                </svg>
-              ) : (
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style={{ marginLeft: '2px' }}>
-                  <path d="M8 5v14l11-7z" />
-                </svg>
-              )}
-            </button>
+            {audioUrl && (
+              <button 
+                className={`player-control-btn ${isPlaying ? 'playing' : ''}`}
+                onClick={handlePlayPause}
+                aria-label={isPlaying ? "Pause theme track" : "Play theme track"}
+              >
+                {isPlaying ? (
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                  </svg>
+                ) : (
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style={{ marginLeft: '2px' }}>
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                )}
+              </button>
+            )}
 
             <div className="player-waveform-container">
               <div 
-                className="player-waveform-spectrum" 
-                onClick={handleSeek}
+                className={`player-waveform-spectrum ${!audioUrl ? 'disabled' : ''}`} 
+                onClick={audioUrl ? handleSeek : undefined}
                 ref={waveformRef}
-                title="Seek audio position"
+                title={audioUrl ? "Seek audio position" : undefined}
               >
                 {WAVE_BARS.map((height, i) => {
                   const isActive = progressRatio >= (i / WAVE_BARS.length);
@@ -313,7 +297,7 @@ export default function ArticleSpotifyPlayer({ trackId }) {
               <div className="player-time-readout">
                 <span>{formatTime(progress.position)}</span>
                 <span className="divider">/</span>
-                <span>{formatTime(progress.duration || 30000)}</span>
+                <span>{formatTime(durationToShow)}</span>
               </div>
             </div>
 
@@ -331,17 +315,6 @@ export default function ArticleSpotifyPlayer({ trackId }) {
             </a>
           </div>
         </div>
-
-        {/* Inline minimalist login prompt for guest users when preview completes */}
-        {showLoginPrompt && (
-          <div className="player-login-notice">
-            <span className="notice-icon">💡</span>
-            <p className="notice-text">
-              Track preview ended. <a href={track.spotifyUrl} target="_blank" rel="noopener noreferrer" className="login-link">Log in to Spotify</a> to hear the full song.
-            </p>
-            <button className="notice-close-btn" onClick={() => setShowLoginPrompt(false)} aria-label="Close notice">✕</button>
-          </div>
-        )}
       </div>
     </div>
   );

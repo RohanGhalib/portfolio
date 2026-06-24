@@ -89,7 +89,7 @@ export default async function ArticleReader({ params }) {
 
       {/* Main Editorial content */}
       <section className="article-body-section">
-        <ArticleSpotifyPlayer trackId={activeArticle.spotify_track_id} />
+        <ArticleSpotifyPlayer trackId={activeArticle.spotify_track_id} audioUrl={activeArticle.audio_url} />
         <div 
           className="article-content-body"
           dangerouslySetInnerHTML={{ __html: parsedContent }}

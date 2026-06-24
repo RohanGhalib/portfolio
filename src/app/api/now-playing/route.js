@@ -2,20 +2,45 @@ import { getNowPlaying } from '@/lib/spotify';
 
 export const dynamic = 'force-dynamic';
 
+let cachedNowPlaying = null;
+let lastFetchedTime = 0;
+const CACHE_TTL = 5000; // 5 seconds cache TTL
+
 export async function GET() {
   const headers = {
     'Content-Type': 'application/json',
-    'Cache-Control': 'no-cache, no-store, must-revalidate, max-age=0',
-    'Pragma': 'no-cache',
-    'Expires': '0',
+    'Cache-Control': 'public, s-maxage=5, stale-while-revalidate=5',
     'Access-Control-Allow-Origin': '*',
   };
+
+  const now = Date.now();
+
+  // If cache is still valid, return it (adjusting progressMs dynamically for accuracy)
+  if (cachedNowPlaying && (now - lastFetchedTime) < CACHE_TTL) {
+    const elapsed = now - lastFetchedTime;
+    const adjustedProgressMs = cachedNowPlaying.isPlaying && cachedNowPlaying.durationMs
+      ? Math.min(cachedNowPlaying.progressMs + elapsed, cachedNowPlaying.durationMs)
+      : cachedNowPlaying.progressMs;
+
+    return new Response(
+      JSON.stringify({
+        ...cachedNowPlaying,
+        progressMs: adjustedProgressMs
+      }),
+      {
+        status: 200,
+        headers,
+      }
+    );
+  }
 
   try {
     const response = await getNowPlaying();
 
     if (response.status === 204 || response.status > 400) {
-      return new Response(JSON.stringify({ isPlaying: false }), {
+      cachedNowPlaying = { isPlaying: false };
+      lastFetchedTime = now;
+      return new Response(JSON.stringify(cachedNowPlaying), {
         status: 200,
         headers,
       });
@@ -25,7 +50,9 @@ export async function GET() {
     
     // Sometimes Spotify API returns an empty object or null item even on 200 status
     if (!song || !song.item) {
-      return new Response(JSON.stringify({ isPlaying: false }), {
+      cachedNowPlaying = { isPlaying: false };
+      lastFetchedTime = now;
+      return new Response(JSON.stringify(cachedNowPlaying), {
         status: 200,
         headers,
       });
@@ -40,24 +67,25 @@ export async function GET() {
     const progressMs = song.progress_ms;
     const durationMs = song.item.duration_ms;
 
-    return new Response(
-      JSON.stringify({
-        album,
-        albumImageUrl,
-        artist,
-        isPlaying,
-        songUrl,
-        title,
-        progressMs,
-        durationMs,
-      }),
-      {
-        status: 200,
-        headers,
-      }
-    );
+    cachedNowPlaying = {
+      album,
+      albumImageUrl,
+      artist,
+      isPlaying,
+      songUrl,
+      title,
+      progressMs,
+      durationMs,
+    };
+    lastFetchedTime = now;
+
+    return new Response(JSON.stringify(cachedNowPlaying), {
+      status: 200,
+      headers,
+    });
   } catch (e) {
     console.error('Error fetching now playing track from Spotify API:', e.message);
+    // Don't cache on error so we can retry on the next fetch
     return new Response(JSON.stringify({ isPlaying: false, error: e.message }), {
       status: 200,
       headers,

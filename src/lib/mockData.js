@@ -52,6 +52,8 @@ export const mockArticles = [
     title: "The Renaissance of Urdu Typography in Modern Web Design",
     description: "Exploring the intersections of traditional Nastaliq script rules and responsive typography practices in digital user interfaces.",
     published_at: 1776268800000, // 2026-04-12
+    spotify_track_id: null,
+    audio_url: null,
     content: `
       <p>Urdu Nastaliq has historically been one of the most beautiful yet complex calligraphic styles to render digitally. Due to its vertical cascading flow and contextual glyph substitutions, standard web engines have struggled to display it beautifully.</p>
       <p>In this article, we look at how CSS modern layout engines, variable fonts, and advanced OpenType features are enabling designers to bridge the gap between historical heritage and digital modern interfaces, creating a unique hybrid aesthetic.</p>
@@ -62,6 +64,8 @@ export const mockArticles = [
     title: "Designing for Heritage: Aesthetic Roots in Minimalist Spaces",
     description: "How to craft digital experiences that respect regional cultural memory while maintaining modern accessibility standards and premium minimalism.",
     published_at: 1778860800000, // 2026-05-12
+    spotify_track_id: null,
+    audio_url: null,
     content: `
       <p>Minimalism is often associated with Swiss design—clean typography, rigid grids, and monochromatic palettes. However, when we look at eastern aesthetics, minimalism manifests through space, poetic balance, and calligraphic textures.</p>
       <p>By using warm colors like cotton, deep cherry red, and organic outlines, we can build web portfolios that feel deeply personal, warm, and rich in storytelling without cluttering the screen.</p>
@@ -72,6 +76,8 @@ export const mockArticles = [
     title: "Mastering Performance in Server-First Next.js Systems",
     description: "Deep dive into server actions, client cache invalidation, and optimizing heavy page loads for lightning-fast portfolio experiences.",
     published_at: 1781275927000, // 2026-06-11
+    spotify_track_id: null,
+    audio_url: null,
     content: `
       <p>Next.js has evolved into a powerful server-first framework. Leveraging Server Components enables us to offload heavy computations, API requests, and initial HTML rendering to the server edge, leaving the client with minimal JavaScript to run.</p>
       <p>We analyze dynamic routing patterns, suspense boundaries, and caching policies that ensure your designs load instantly anywhere in the world.</p>

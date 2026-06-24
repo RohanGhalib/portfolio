@@ -145,6 +145,12 @@
   padding: 0 4px;
 }
 
+.player-waveform-spectrum.disabled {
+  cursor: not-allowed;
+  pointer-events: none;
+  opacity: 0.35;
+}
+
 .waveform-bar {
   width: 3px;
   min-height: 4px;
@@ -158,8 +164,13 @@
   box-shadow: 0 0 4px rgba(237, 235, 221, 0.4);
 }
 
-.player-waveform-spectrum:hover .waveform-bar {
+.player-waveform-spectrum:hover:not(.disabled) .waveform-bar {
   transform: scaleY(1.1);
+}
+
+.player-waveform-spectrum.disabled .waveform-bar {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: none !important;
 }
 
 .player-time-readout {

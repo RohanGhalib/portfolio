@@ -146,7 +146,14 @@ export default function Navigation() {
 
   // Fetch loop to monitor Spotify API now-playing state (Live Mode only)
   useEffect(() => {
+    let interval = null;
+
     const fetchNowPlaying = async () => {
+      // Don't poll if page is hidden to save client resources and bandwidth
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+        return;
+      }
+
       try {
         const res = await fetch(`/api/now-playing?t=${Date.now()}`);
         if (!res.ok) return;
@@ -174,12 +181,37 @@ export default function Navigation() {
       }
     };
 
+    // Initial fetch
     fetchNowPlaying();
 
-    const intervalTime = isOpen ? 3000 : 8000;
-    const interval = setInterval(fetchNowPlaying, intervalTime);
+    const startPolling = () => {
+      if (interval) clearInterval(interval);
+      // 5 seconds when open (matching server cache TTL), 15 seconds when closed to save bandwidth
+      const intervalTime = isOpen ? 5000 : 15000;
+      interval = setInterval(fetchNowPlaying, intervalTime);
+    };
+
+    startPolling();
+
+    // Listen for tab focus/visibility changes to pause/resume polling dynamically
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        fetchNowPlaying();
+        startPolling();
+      } else {
+        if (interval) {
+          clearInterval(interval);
+          interval = null;
+        }
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     
-    return () => clearInterval(interval);
+    return () => {
+      if (interval) clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
   }, [isOpen]);
 
   // Monitor song changes
