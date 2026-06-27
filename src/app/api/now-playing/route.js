@@ -1,10 +1,29 @@
 import { getNowPlaying } from '@/lib/spotify';
+import { supabase } from '@/lib/supabase';
 
 export const dynamic = 'force-dynamic';
 
 let cachedNowPlaying = null;
 let lastFetchedTime = 0;
 const CACHE_TTL = 5000; // 5 seconds cache TTL
+
+// Helper to fetch last played song from Supabase settings
+async function fetchLastPlayedFromDb() {
+  try {
+    const { data } = await supabase
+      .from('settings')
+      .select('value')
+      .eq('key', 'last_played_song')
+      .maybeSingle();
+    
+    if (data && data.value) {
+      return data.value;
+    }
+  } catch (err) {
+    console.error('Failed to read last played song from Supabase:', err.message);
+  }
+  return null;
+}
 
 export async function GET() {
   const headers = {
@@ -38,7 +57,12 @@ export async function GET() {
     const response = await getNowPlaying();
 
     if (response.status === 204 || response.status > 400) {
-      cachedNowPlaying = { isPlaying: false };
+      const lastPlayed = await fetchLastPlayedFromDb();
+      cachedNowPlaying = {
+        isPlaying: false,
+        wasListening: !!lastPlayed,
+        ...(lastPlayed || {})
+      };
       lastFetchedTime = now;
       return new Response(JSON.stringify(cachedNowPlaying), {
         status: 200,
@@ -50,7 +74,12 @@ export async function GET() {
     
     // Sometimes Spotify API returns an empty object or null item even on 200 status
     if (!song || !song.item) {
-      cachedNowPlaying = { isPlaying: false };
+      const lastPlayed = await fetchLastPlayedFromDb();
+      cachedNowPlaying = {
+        isPlaying: false,
+        wasListening: !!lastPlayed,
+        ...(lastPlayed || {})
+      };
       lastFetchedTime = now;
       return new Response(JSON.stringify(cachedNowPlaying), {
         status: 200,
@@ -67,11 +96,35 @@ export async function GET() {
     const progressMs = song.progress_ms;
     const durationMs = song.item.duration_ms;
 
+    // Detect if track changed to avoid database write spam
+    const trackChanged = !cachedNowPlaying || 
+                         cachedNowPlaying.title !== title || 
+                         cachedNowPlaying.artist !== artist;
+
+    if (trackChanged) {
+      try {
+        await supabase.from('settings').upsert({
+          key: 'last_played_song',
+          value: {
+            title,
+            artist,
+            album,
+            albumImageUrl,
+            songUrl,
+            durationMs
+          }
+        });
+      } catch (dbErr) {
+        console.error('Failed to write last played song to Supabase:', dbErr.message);
+      }
+    }
+
     cachedNowPlaying = {
       album,
       albumImageUrl,
       artist,
       isPlaying,
+      wasListening: true,
       songUrl,
       title,
       progressMs,
@@ -85,8 +138,17 @@ export async function GET() {
     });
   } catch (e) {
     console.error('Error fetching now playing track from Spotify API:', e.message);
-    // Don't cache on error so we can retry on the next fetch
-    return new Response(JSON.stringify({ isPlaying: false, error: e.message }), {
+    
+    // On error, fall back to last played song from DB if possible
+    const lastPlayed = await fetchLastPlayedFromDb();
+    const fallbackPayload = {
+      isPlaying: false,
+      wasListening: !!lastPlayed,
+      ...(lastPlayed || {}),
+      error: e.message
+    };
+    
+    return new Response(JSON.stringify(fallbackPayload), {
       status: 200,
       headers,
     });

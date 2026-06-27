@@ -78,7 +78,7 @@
 /* Spotify Spinning Album Disc in Navbar */
 .spotify-disc-wrapper {
   position: relative;
-  width: 0; /* Starts collapsed */
+  width: 36px; /* Keep fixed width to prevent clipping */
   height: 36px;
   background: transparent;
   border: none;
@@ -86,22 +86,22 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1),
-              margin-left 0.8s cubic-bezier(0.16, 1, 0.3, 1),
-              opacity 0.5s ease,
-              transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); /* Add transition for hover scale */
-  transition-delay: 0s; /* Instant collapse when opening drawer */
+  transition: margin-left 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
   padding: 0;
   z-index: 12;
   opacity: 0;
-  margin-left: 0;
-  overflow: hidden;
+  margin-left: -36px; /* Collapse slot when hidden */
+  transform: scale(0); /* Pop animation start */
+  pointer-events: none;
 }
 
 .spotify-disc-wrapper.visible {
-  width: 36px;
   margin-left: 1.2rem; /* Smooth space buffer from links */
   opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
   /* Slight delay after drawer is fully closed before appearing */
   transition-delay: 0.3s;
 }
@@ -110,21 +110,73 @@
   transform: scale(1.08); /* Reduced scale from 1.15 for more subtle Apple aesthetic */
 }
 
-.spotify-disc {
+/* Container for the disc art layers */
+.spotify-disc-art-container,
+.spotify-drawer-disc-art-container {
+  position: relative;
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  object-fit: cover;
-  animation: spin-disc 6s linear infinite;
+  overflow: hidden;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
   border: 1.5px solid rgba(255, 255, 255, 0.2);
-}
-
-.spotify-disc.paused {
+  transition: filter 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  /* The disc always has the rotation running, but paused by default */
+  animation: spin-disc 6s linear infinite;
   animation-play-state: paused;
+  filter: grayscale(0.4) contrast(0.85);
+  opacity: 0.65;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.spotify-disc-hole {
+.spotify-disc-art-container:not(.dull),
+.spotify-drawer-disc-art-container:not(.dull) {
+  filter: none;
+  opacity: 1;
+}
+
+.spotify-disc-art-container.spinning,
+.spotify-drawer-disc-art-container.spinning {
+  animation-play-state: running;
+}
+
+/* Individual art layers inside container */
+.spotify-disc-art {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.spotify-disc-art.prev {
+  z-index: 1;
+  animation: artFadeOut 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.spotify-disc-art.current {
+  z-index: 2;
+  animation: artFadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes artFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes artFadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+.spotify-disc-hole,
+.spotify-drawer-disc-hole {
   position: absolute;
   width: 7px;
   height: 7px;
@@ -132,6 +184,10 @@
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.2);
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
+  z-index: 10; /* Keep centered hole on top of the crossfading album arts */
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
 }
 
 @keyframes spin-disc {
@@ -235,29 +291,7 @@
   flex-shrink: 0;
 }
 
-.spotify-drawer-disc {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  object-fit: cover;
-  animation: spin-disc 6s linear infinite;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-  border: 1.5px solid rgba(255, 255, 255, 0.2);
-}
 
-.spotify-drawer-disc.paused {
-  animation-play-state: paused;
-}
-
-.spotify-drawer-disc-hole {
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  background-color: var(--noir-black);
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
-}
 
 .spotify-song-info {
   display: flex;
@@ -456,7 +490,7 @@
   }
   
   .spotify-drawer-disc-wrapper,
-  .spotify-drawer-disc {
+  .spotify-drawer-disc-art-container {
     width: 28px !important;
     height: 28px !important;
   }

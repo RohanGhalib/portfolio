@@ -146,6 +146,11 @@ async function seedDatabase(uploadedUrls) {
       title: article.title,
       description: article.description,
       content: article.content,
+      content_markdown: article.content_markdown || article.content || '',
+      featured_image_url: article.featured_image_url || null,
+      stickers_json: article.stickers_json || [],
+      font_settings: article.font_settings || { type: null },
+      background_settings: article.background_settings || { type: null },
       published_at: new Date(article.published_at).toISOString()
     });
     if (error) {

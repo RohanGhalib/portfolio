@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import './Navigation.css';
@@ -189,18 +189,26 @@ export default function Navigation() {
   const [song, setSong] = useState({
     title: "Nothing Playing",
     artist: "Strings",
-    albumArt: "",
+    albumArt: "/sajnicover.png",
     spotifyUrl: "",
-    isPlaying: false
+    isPlaying: false,
+    wasListening: false
   });
   
   const [displaySong, setDisplaySong] = useState({
     title: "Nothing Playing",
     artist: "Strings",
-    albumArt: "",
+    albumArt: "/sajnicover.png",
+    prevAlbumArt: null,
+    isFading: false,
     spotifyUrl: "",
-    isPlaying: false
+    isPlaying: false,
+    wasListening: false
   });
+
+  const [discSpinning, setDiscSpinning] = useState(false);
+  const [discDull, setDiscDull] = useState(true);
+  const prevSongRef = useRef(song);
 
   const [extractedColor, setExtractedColor] = useState("#630000"); // Sajni Maroon
   const [isOpen, setIsOpen] = useState(false);
@@ -235,21 +243,23 @@ export default function Navigation() {
         if (!res.ok) return;
         const data = await res.json();
         
-        if (data && data.isPlaying) {
+        if (data && (data.isPlaying || data.wasListening)) {
           setSong({
             title: data.title,
             artist: data.artist,
-            albumArt: data.albumImageUrl || "/",
+            albumArt: data.albumImageUrl || "/sajnicover.png",
             spotifyUrl: data.songUrl || "https://open.spotify.com",
-            isPlaying: true
+            isPlaying: data.isPlaying,
+            wasListening: data.wasListening
           });
         } else {
           setSong({
             title: "Nothing Playing",
             artist: "Strings",
-            albumArt: "",
+            albumArt: "/sajnicover.png",
             spotifyUrl: "",
-            isPlaying: false
+            isPlaying: false,
+            wasListening: false
           });
         }
       } catch (err) {
@@ -262,8 +272,10 @@ export default function Navigation() {
 
     const startPolling = () => {
       if (interval) clearInterval(interval);
-      // 5 seconds when open (matching server cache TTL), 15 seconds when closed to save bandwidth
-      const intervalTime = isOpen ? 5000 : 15000;
+      // Poll at 5s if open OR if we have an active/historical song (to detect play/pause toggle instantly).
+      // Poll at 15s ONLY when completely offline/idle.
+      const hasTrack = song.isPlaying || song.wasListening;
+      const intervalTime = (isOpen || hasTrack) ? 5000 : 15000;
       interval = setInterval(fetchNowPlaying, intervalTime);
     };
 
@@ -288,33 +300,97 @@ export default function Navigation() {
       if (interval) clearInterval(interval);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [isOpen]);
+  }, [isOpen, song.isPlaying, song.wasListening]);
 
-  // Monitor song changes
+  // Monitor song metadata changes
   useEffect(() => {
-    if (song.isPlaying) {
-      const wasOffline = !displaySong.isPlaying;
-      setDisplaySong(song);
-      getAccentColorFromImage(song.albumArt, (color) => {
-        setExtractedColor(color);
-      });
+    const prevSong = prevSongRef.current;
+    prevSongRef.current = song; // Update ref for next render
 
-      if (wasOffline) {
-        setIsOpen(true);
-        setShowDisc(false);
+    const hasTrack = song.isPlaying || song.wasListening;
+
+    if (hasTrack) {
+      // 1. Cross-fade logic for album cover
+      if (song.albumArt && song.albumArt !== prevSong.albumArt) {
+        setDisplaySong({
+          ...song,
+          prevAlbumArt: prevSong.albumArt,
+          isFading: true
+        });
+        const fadeTimeout = setTimeout(() => {
+          setDisplaySong(prev => ({
+            ...prev,
+            prevAlbumArt: null,
+            isFading: false
+          }));
+        }, 800);
+        
+        getAccentColorFromImage(song.albumArt, (color) => {
+          setExtractedColor(color);
+        });
+
+        return () => clearTimeout(fadeTimeout);
+      } else {
+        setDisplaySong(song);
+        getAccentColorFromImage(song.albumArt, (color) => {
+          setExtractedColor(color);
+        });
+      }
+
+      // Static visibility
+      if (!isOpen) {
+        setShowDisc(true);
       }
     } else {
+      // Completely stopped/no track
       setIsOpen(false);
       setShowDisc(false);
+      setDiscSpinning(false);
+      setDiscDull(true);
       setDisplaySong(song);
       setExtractedColor("#630000");
     }
   }, [song]);
 
+  // Handle play/pause transition animations (isolated from metadata changes)
+  useEffect(() => {
+    const hasTrack = song.isPlaying || song.wasListening;
+    if (!hasTrack) return;
+
+    if (song.isPlaying) {
+      // Shifting from Paused/Offline to Playing (Cold Start)
+      setDiscDull(false);
+
+      const spinTimeout = setTimeout(() => {
+        setDiscSpinning(true);
+      }, 200);
+
+      const openTimeout = setTimeout(() => {
+        setIsOpen(true);
+        setShowDisc(false);
+      }, 750); // Snappy but visible traction stagger
+
+      return () => {
+        clearTimeout(spinTimeout);
+        clearTimeout(openTimeout);
+      };
+    } else {
+      // Shifting from Playing to Paused (Staggered Stop)
+      setIsOpen(false);
+
+      const stopTimeout = setTimeout(() => {
+        setDiscSpinning(false);
+        setDiscDull(true);
+      }, 450); // Matches the drawer slide-up transition duration
+
+      return () => clearTimeout(stopTimeout);
+    }
+  }, [song.isPlaying]);
+
   const handleTransitionEnd = (e) => {
     if (e.propertyName === 'transform' && e.target === e.currentTarget) {
       if (!isOpen) {
-        if (displaySong.isPlaying) {
+        if (displaySong.isPlaying || displaySong.wasListening) {
           setShowDisc(true);
         }
       }
@@ -350,12 +426,21 @@ export default function Navigation() {
                 title="Open Spotify Widget"
                 aria-label="Open Spotify status"
               >
-                <img 
-                  src={displaySong.albumArt || null} 
-                  className={`spotify-disc ${!displaySong.isPlaying ? 'paused' : ''}`} 
-                  alt="Spotify playing"
-                />
-                <span className="spotify-disc-hole"></span>
+                <div className={`spotify-disc-art-container ${discSpinning ? 'spinning' : ''} ${discDull ? 'dull' : ''}`}>
+                  {displaySong.prevAlbumArt && (
+                    <img 
+                      src={displaySong.prevAlbumArt} 
+                      className={`spotify-disc-art prev ${displaySong.isFading ? 'fade-out' : ''}`} 
+                      alt="" 
+                    />
+                  )}
+                  <img 
+                    src={displaySong.albumArt || "/sajnicover.png"} 
+                    className={`spotify-disc-art current ${displaySong.isFading ? 'fade-in' : ''}`} 
+                    alt="Spotify playing"
+                  />
+                  <span className="spotify-disc-hole"></span>
+                </div>
               </button>
 
               {/* Hamburger Menu Toggle Button */}
@@ -402,16 +487,25 @@ export default function Navigation() {
               {/* Left: Song Info */}
               <div className="spotify-left">
                 <div className="spotify-drawer-disc-wrapper">
-                  <img 
-                    src={displaySong.albumArt || null} 
-                    alt={displaySong.title} 
-                    className={`spotify-drawer-disc ${!displaySong.isPlaying ? 'paused' : ''}`}
-                  />
-                  <span className="spotify-drawer-disc-hole"></span>
+                  <div className={`spotify-drawer-disc-art-container ${discSpinning ? 'spinning' : ''} ${discDull ? 'dull' : ''}`}>
+                    {displaySong.prevAlbumArt && (
+                      <img 
+                        src={displaySong.prevAlbumArt} 
+                        className={`spotify-disc-art prev ${displaySong.isFading ? 'fade-out' : ''}`} 
+                        alt="" 
+                      />
+                    )}
+                    <img 
+                      src={displaySong.albumArt || "/sajnicover.png"} 
+                      className={`spotify-disc-art current ${displaySong.isFading ? 'fade-in' : ''}`} 
+                      alt={displaySong.title} 
+                    />
+                    <span className="spotify-drawer-disc-hole"></span>
+                  </div>
                 </div>
                 <div className="spotify-song-info" style={{ width: '100%' }}>
                   <span className="spotify-label">
-                    {displaySong.isPlaying ? 'listening to' : 'Offline / Paused'}
+                    {displaySong.isPlaying ? 'listening to' : 'was listening to'}
                   </span>
                   <span className="spotify-title">{displaySong.title} - {displaySong.artist}</span>
                 </div>

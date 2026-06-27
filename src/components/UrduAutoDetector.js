@@ -1,9 +1,18 @@
 'use client';
 
 import { useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 
 export default function UrduAutoDetector() {
+  const pathname = usePathname();
+  const isAdmin = pathname && pathname.startsWith('/admin');
+
   useEffect(() => {
+    if (isAdmin) {
+      console.log('UrduAutoDetector: disabled on admin pages');
+      return;
+    }
+
     const urduRegex = /[\u0600-\u06FF]/;
 
     const applyNastaliq = (root) => {
@@ -87,7 +96,7 @@ export default function UrduAutoDetector() {
     });
 
     return () => observer.disconnect();
-  }, []);
+  }, [isAdmin]);
 
   return null;
 }

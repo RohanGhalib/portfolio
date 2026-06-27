@@ -457,3 +457,362 @@
     padding: 10.5rem 1.5rem 4rem;
   }
 }
+
+/* Hide Navbar in Edit Mode */
+body.admin-editing .nav-container {
+  display: none !important;
+}
+
+/* ───────────────────────────────────────────────────────────────────────── */
+/* Split Markdown Editor Layout */
+.admin-markdown-editor-view {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10000;
+  background-color: var(--cotton);
+  color: var(--noir-black);
+  display: flex;
+  flex-direction: column;
+  font-family: Arial, sans-serif;
+}
+
+.markdown-editor-header {
+  height: 70px;
+  background-color: var(--cotton);
+  border-bottom: 1px solid rgba(27, 23, 23, 0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 2rem;
+  z-index: 10;
+}
+
+.markdown-editor-header .header-left h2 {
+  font-family: "Apple Garamond", "Garamond", serif;
+  font-size: 1.8rem;
+  font-weight: normal;
+  margin: 0;
+}
+
+.markdown-editor-header .header-actions {
+  display: flex;
+  gap: 1rem;
+}
+
+.markdown-editor-body {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  height: calc(100vh - 70px);
+}
+
+/* Left Panel: Inputs */
+.markdown-editor-inputs {
+  flex: 1;
+  width: 50%;
+  padding: 2.5rem;
+  overflow-y: auto;
+  border-right: 1px solid rgba(27, 23, 23, 0.1);
+  background-color: #fcfbfa;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.markdown-editor-inputs .input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.markdown-editor-inputs .input-group label {
+  font-size: 0.85rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.6;
+}
+
+.markdown-editor-inputs .content-input-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Monospace & Serif input stylings */
+.editor-textarea-title {
+  font-family: "Apple Garamond", "Garamond", serif;
+  font-size: 2.2rem;
+  line-height: 1.2;
+  font-weight: normal;
+  border: none;
+  border-bottom: 1px solid rgba(27, 23, 23, 0.15);
+  background: transparent;
+  padding: 0.5rem 0;
+  resize: none;
+  color: var(--noir-black);
+  outline: none;
+  transition: border-bottom-color 0.2s ease;
+}
+
+.editor-textarea-title:focus {
+  border-bottom-color: var(--cherry-red);
+}
+
+.editor-textarea-description {
+  font-family: Arial, sans-serif;
+  font-size: 1.15rem;
+  line-height: 1.5;
+  border: none;
+  border-bottom: 1px solid rgba(27, 23, 23, 0.15);
+  background: transparent;
+  padding: 0.5rem 0;
+  resize: none;
+  color: var(--noir-black);
+  outline: none;
+  transition: border-bottom-color 0.2s ease;
+}
+
+.editor-textarea-description:focus {
+  border-bottom-color: var(--cherry-red);
+}
+
+.editor-textarea-content {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 1rem;
+  line-height: 1.6;
+  border: 1px solid rgba(27, 23, 23, 0.15);
+  border-radius: 6px;
+  background-color: #ffffff;
+  padding: 1rem;
+  resize: vertical;
+  flex: 1;
+  min-height: 350px;
+  color: var(--noir-black);
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.editor-textarea-content:focus {
+  border-color: var(--cherry-red);
+  box-shadow: 0 0 0 3px rgba(129, 1, 0, 0.05);
+}
+
+/* Accordion Metadata Settings */
+.editor-settings-accordion {
+  border: 1px solid rgba(27, 23, 23, 0.1);
+  border-radius: 6px;
+  background-color: #ffffff;
+  overflow: hidden;
+  transition: border-color 0.2s ease;
+}
+
+.editor-settings-accordion[open] {
+  border-color: rgba(27, 23, 23, 0.2);
+}
+
+.editor-settings-accordion summary {
+  padding: 1rem;
+  font-size: 0.9rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--noir-black);
+  cursor: pointer;
+  background-color: #f7f6f4;
+  user-select: none;
+  outline: none;
+}
+
+.editor-settings-accordion summary:hover {
+  background-color: #f1efe9;
+}
+
+.accordion-content {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  border-top: 1px solid rgba(27, 23, 23, 0.1);
+}
+
+.settings-row {
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+}
+
+.settings-field {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.settings-field.checkbox-field {
+  justify-content: flex-end;
+  height: 100%;
+}
+
+.settings-field label {
+  font-size: 0.8rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  opacity: 0.7;
+}
+
+.settings-field input[type="text"],
+.settings-field select {
+  font-size: 0.9rem;
+  padding: 0.6rem;
+  border: 1px solid rgba(27, 23, 23, 0.15);
+  border-radius: 4px;
+  background-color: #ffffff;
+  outline: none;
+  color: var(--noir-black);
+  transition: border-color 0.2s ease;
+}
+
+.settings-field input[type="text"]:focus,
+.settings-field select:focus {
+  border-color: var(--cherry-red);
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  cursor: pointer;
+  font-size: 0.85rem !important;
+  font-weight: normal !important;
+  text-transform: none !important;
+  opacity: 1 !important;
+  user-select: none;
+}
+
+.checkbox-label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--cherry-red);
+}
+
+/* File Upload Button Wrappers */
+.upload-btn-wrapper {
+  position: relative;
+  overflow: hidden;
+  display: inline-block;
+  margin-top: 0.25rem;
+}
+
+.upload-action-btn {
+  border: 1px solid rgba(27, 23, 23, 0.2);
+  color: var(--noir-black);
+  background-color: #ffffff;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.upload-action-btn:hover {
+  background-color: var(--cherry-red);
+  color: #ffffff;
+  border-color: var(--cherry-red);
+}
+
+.upload-btn-wrapper input[type="file"] {
+  font-size: 100px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Right Panel: Live Preview */
+.markdown-editor-preview {
+  flex: 1;
+  width: 50%;
+  overflow-y: auto;
+  position: relative;
+  background-color: var(--cotton);
+  border-left: 1px solid rgba(27, 23, 23, 0.1);
+}
+
+.preview-label {
+  position: sticky;
+  top: 0;
+  right: 0;
+  z-index: 100;
+  background-color: rgba(27, 23, 23, 0.85);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 0.5rem 1rem;
+  float: right;
+  border-bottom-left-radius: 6px;
+  user-select: none;
+}
+
+.preview-cover-image img {
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+}
+
+/* RTL Override for Markdown textareas and preview */
+.rtl-layout input[type="text"],
+.rtl-layout textarea,
+.rtl-layout select {
+  direction: rtl;
+  text-align: right;
+}
+
+/* Scrollbars styling for a premium feel */
+.markdown-editor-inputs::-webkit-scrollbar,
+.markdown-editor-preview::-webkit-scrollbar {
+  width: 8px;
+}
+
+.markdown-editor-inputs::-webkit-scrollbar-track,
+.markdown-editor-preview::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.markdown-editor-inputs::-webkit-scrollbar-thumb,
+.markdown-editor-preview::-webkit-scrollbar-thumb {
+  background-color: rgba(27, 23, 23, 0.15);
+  border-radius: 4px;
+}
+
+.markdown-editor-inputs::-webkit-scrollbar-thumb:hover,
+.markdown-editor-preview::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(27, 23, 23, 0.3);
+}
+
+/* Responsive Overrides */
+@media (max-width: 1024px) {
+  .markdown-editor-body {
+    flex-direction: column;
+    overflow-y: auto;
+    height: auto;
+  }
+  
+  .markdown-editor-inputs,
+  .markdown-editor-preview {
+    width: 100%;
+    overflow-y: visible;
+    height: auto;
+  }
+  
+  .markdown-editor-inputs {
+    border-right: none;
+    border-bottom: 1px solid rgba(27, 23, 23, 0.1);
+  }
+}

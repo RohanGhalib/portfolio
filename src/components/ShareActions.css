@@ -1,0 +1,35 @@
+.share-container {
+  position: relative;
+  display: inline-block;
+}
+
+/* Circular share button (reverted to network icon, styled darker/more visible) */
+.share-circle-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: transparent;
+  color: var(--noir-black);
+  border: 1.5px solid rgba(27, 23, 23, 0.3); /* Darker, more defined border */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  box-shadow: none;
+  opacity: 0.85; /* Increased default visibility */
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  padding: 0;
+  outline: none;
+}
+
+.share-circle-btn:hover {
+  opacity: 1;
+  background-color: rgba(27, 23, 23, 0.05);
+  border-color: var(--noir-black);
+}
+
+.share-circle-btn svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}

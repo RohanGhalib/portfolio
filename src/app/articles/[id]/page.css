@@ -3,6 +3,13 @@
   background-color: var(--cotton);
   color: var(--noir-black);
   padding: 13rem 2rem 6rem;
+  font-family: var(--article-font-family, inherit);
+  position: relative;
+}
+
+.article-inner-content-wrapper {
+  position: relative;
+  z-index: 5; /* Layered between behind-content (0) and above-content (20+) scrapbook stickers */
 }
 
 .article-header {
@@ -48,7 +55,7 @@
 }
 
 .article-title {
-  font-family: "Apple Garamond", "Garamond", serif;
+  font-family: var(--article-font-family, "Apple Garamond", "Garamond", serif);
   font-size: clamp(2.5rem, 5vw, 4.5rem);
   line-height: 1.1;
   font-weight: 400;
@@ -72,7 +79,7 @@
 }
 
 .article-content-body {
-  font-family: "Apple Garamond", "Garamond", serif;
+  font-family: var(--article-font-family, "Apple Garamond", "Garamond", serif), "Noto Nastaliq Urdu";
   font-size: 1.35rem;
   line-height: 1.75;
 }
@@ -137,7 +144,7 @@
 }
 
 .article-footer-card h3 {
-  font-family: "Apple Garamond", "Garamond", serif;
+  font-family: var(--article-font-family, "Apple Garamond", "Garamond", serif);
   font-size: 2.5rem;
   font-weight: 400;
 }
