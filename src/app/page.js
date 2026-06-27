@@ -41,7 +41,7 @@ export default async function Home() {
               priority
             />
           </div>
-          <p className="hero-quote">YOU ARE THE WAY & THE WAYFARERS.</p>
+          <p className="hero-quote">YOU ARE THE WAY &amp; THE WAYFARERS.</p>
         </div>
       </section>
       <About />
@@ -53,9 +53,9 @@ export default async function Home() {
           <p className="grid-subtitle">a selection of things I've built, written, or designed recently.</p>
         </div>
 
-        <div className="bento-container">
+        <div className="bento-container" data-stagger>
           {/* Bento Item 1: Project (Large) */}
-          <div className="bento-item large-card cherry-card">
+          <div className="bento-item large-card cherry-card reveal-on-scroll">
             <div className="bento-content">
               <span className="bento-tag">Featured Project</span>
               <h3 className="bento-title">{recentProjects[0].title}</h3>
@@ -72,7 +72,7 @@ export default async function Home() {
           </div>
 
           {/* Bento Item 2: Article (Tall) */}
-          <div className="bento-item tall-card cotton-card">
+          <div className="bento-item tall-card cotton-card reveal-on-scroll">
             <div className="bento-content">
               <span className="bento-tag">Writing</span>
               <h3 className="bento-title">{recentArticles[0].title}</h3>
@@ -90,7 +90,7 @@ export default async function Home() {
           </div>
 
           {/* Bento Item 3: Project (Normal) */}
-          <div className="bento-item normal-card noir-card">
+          <div className="bento-item normal-card noir-card reveal-on-scroll">
             <div className="bento-content">
               <span className="bento-tag">Project</span>
               <h3 className="bento-title">{recentProjects[1].title}</h3>
@@ -107,7 +107,7 @@ export default async function Home() {
           </div>
 
           {/* Bento Item 4: Calligraphy Mood Block */}
-          <div className="bento-item normal-card mood-card">
+          <div className="bento-item normal-card mood-card reveal-on-scroll">
             <div className="mood-overlay"></div>
             <div className="bento-content mood-content">
               <span className="urdu-pattern-text">غالب</span>
@@ -116,7 +116,7 @@ export default async function Home() {
           </div>
 
           {/* Bento Item 5: Article (Normal) */}
-          <div className="bento-item large-card cotton-card">
+          <div className="bento-item large-card cotton-card reveal-on-scroll">
             <div className="bento-content">
               <span className="bento-tag">Recent Article</span>
               <h3 className="bento-title">{recentArticles[1].title}</h3>
@@ -128,7 +128,7 @@ export default async function Home() {
           </div>
 
           {/* Bento Item 6: Project (Normal) */}
-          <div className="bento-item normal-card cherry-card">
+          <div className="bento-item normal-card cherry-card reveal-on-scroll">
             <div className="bento-content">
               <span className="bento-tag">Project</span>
               <h3 className="bento-title">{recentProjects[2].title}</h3>

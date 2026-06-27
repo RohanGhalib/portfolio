@@ -111,6 +111,23 @@
   opacity: 0.8;
 }
 
+/* Confessional aside — Left border signals a more intimate register.
+   Pratfall Effect: vulnerability increases likability.
+   Mirror neurons: reader feels the hesitation described. */
+.about-confessional {
+  border-left: 2px solid rgba(129, 1, 0, 0.25);
+  padding-left: 1.2rem;
+  font-family: "Apple Garamond", "Garamond", serif;
+  font-style: italic;
+  font-size: 1.1rem;
+  opacity: 0.65 !important; /* Softer than body text — raw, unpolished register */
+}
+
+/* Utility */
+.mt-4 {
+  margin-top: 1.5rem;
+}
+
 .about-social-links {
   display: flex;
   flex-wrap: wrap;

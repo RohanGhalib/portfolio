@@ -149,7 +149,7 @@ export default function Articles() {
               </div>
             ) : filteredArticles.length > 0 ? (
               filteredArticles.map((article) => (
-                <div key={article.id} id={article.id} className="article-card">
+                <div key={article.id} id={article.id} className="article-card reveal-on-scroll">
                   <div className="article-meta">
                     <span className="article-date">
                       {new Date(article.published_at).toLocaleDateString('en-US', {

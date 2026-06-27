@@ -142,7 +142,7 @@ body.hero-bg-loaded .hero-quote {
 .bento-item:hover {
   /* Dynamic tactile rotation on hover like a physical board pin-up */
   transform: translateY(-8px) rotate(0.4deg) scale(1.01);
-  box-shadow: 0 25px 45px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }
 
 /* Card Themes */

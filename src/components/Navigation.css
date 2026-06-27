@@ -55,6 +55,13 @@
   font-size: 1.62rem;
   font-style: italic;
   order: 1;
+  animation: brandPulse 2.4s cubic-bezier(0.16, 1, 0.3, 1) 0.8s 1 forwards;
+}
+
+@keyframes brandPulse {
+  0%   { letter-spacing: -0.02em; }
+  40%  { letter-spacing: 0.04em; }
+  100% { letter-spacing: 0em; }
 }
 
 .nav-links {
@@ -74,6 +81,7 @@
 .nav-links a:hover {
   opacity: 1;
 }
+
 
 /* Spotify Spinning Album Disc in Navbar */
 .spotify-disc-wrapper {

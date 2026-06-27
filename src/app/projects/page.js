@@ -33,7 +33,7 @@ export default async function Projects() {
       <section className="projects-grid-section">
         <div className="projects-grid">
           {projects.map((project, idx) => (
-            <div key={project.id} className={`project-card ${project.bgClass}`}>
+            <div key={project.id} className={`project-card ${project.bgClass} reveal-on-scroll`}>
               <div className="project-card-header">
                 <span className="project-number">0{idx + 1}</span>
                 <span className="project-tag">Web App</span>

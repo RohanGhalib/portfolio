@@ -283,10 +283,7 @@ export default async function ArticleReader({ params }) {
             lineHeight: '1.5',
             fontFamily: 'Arial, sans-serif'
           }}>
-            <p>
-              <strong>Copyright Notice:</strong> © {new Date().getFullYear()} Rohan Ghalib. All rights reserved. 
-              This content is protected by international copyright laws. No part of this publication may be reproduced, distributed, or transmitted in any form or by any means, including photocopying, recording, or other electronic or mechanical methods, without the prior written permission of the author, except in the case of brief quotations embodied in critical reviews and certain other noncommercial uses permitted by copyright law.
-            </p>
+            
             <p style={{ marginTop: '0.5rem' }}>
               For permissions requests, contact the author via the feedback form above.
             </p>
