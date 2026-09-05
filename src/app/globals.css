@@ -135,7 +135,9 @@ body::before {
 .admin-inline-editor-view:not(.has-custom-bg),
 .design-container,
 .projects-container,
-.skills-marquee-container {
+.skills-marquee-container,
+.library-page-container,
+.not-found-container {
   background-color: transparent !important;
 }
 

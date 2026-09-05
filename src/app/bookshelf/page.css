@@ -1,0 +1,63 @@
+.library-page-container {
+  min-height: 100vh;
+  background-color: transparent !important;
+  color: var(--foreground);
+  padding: 13rem 2rem 6rem;
+}
+
+.library-content-section {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.library-header {
+  margin-bottom: 2.5rem;
+}
+
+.library-back-link {
+  font-family: Arial, sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--cherry-red);
+  opacity: 0.8;
+  transition: opacity 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 1.5rem;
+}
+
+.library-back-link:hover {
+  opacity: 1;
+}
+
+.library-title {
+  font-family: "Apple Garamond", "Garamond", serif;
+  font-size: clamp(3.5rem, 7vw, 6.5rem);
+  line-height: 0.95;
+  font-weight: 400;
+  color: var(--foreground);
+}
+
+.library-nastaliq-sub {
+  margin-top: 0.5rem;
+  font-size: 1.3rem !important;
+  color: var(--maroon);
+}
+
+.library-intro {
+  font-family: Arial, sans-serif;
+  font-size: 1.15rem;
+  line-height: 1.6;
+  opacity: 0.8;
+  max-width: 750px;
+  margin-top: 1.25rem;
+}
+
+@media (max-width: 768px) {
+  .library-page-container {
+    padding: 10.5rem 1.5rem 4rem;
+  }
+}

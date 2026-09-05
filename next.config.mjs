@@ -10,6 +10,15 @@ const nextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      {
+        source: '/bookshelf',
+        destination: '/library',
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

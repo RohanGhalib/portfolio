@@ -172,6 +172,12 @@
 }
 
 /* Responsive adjustment */
+.about-bookshelf-container {
+  max-width: 1200px;
+  margin: 4rem auto 0;
+  padding-top: 2rem;
+}
+
 @media (max-width: 900px) {
   .about-grid {
     grid-template-columns: 1fr;
@@ -180,6 +186,11 @@
   
   .profile-image-container {
     max-width: 400px;
+  }
+
+  .about-bookshelf-container {
+    margin-top: 3.5rem;
+    padding-top: 2.5rem;
   }
 }
 

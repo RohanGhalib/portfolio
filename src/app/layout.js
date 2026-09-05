@@ -16,6 +16,15 @@ const greatVibes = Great_Vibes({
 export const metadata = {
   title: "Rohan Ghalib | Portfolio",
   description: "Personal portfolio of Rohan Ghalib.",
+  icons: {
+    icon: [
+      { url: '/icon.png', type: 'image/png' },
+      { url: '/favicon.ico' },
+    ],
+    apple: [
+      { url: '/apple-icon.png' },
+    ],
+  },
 };
 
 export default function RootLayout({ children }) {

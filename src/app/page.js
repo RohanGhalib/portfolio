@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { mockProjects, mockArticles } from '@/lib/mockData';
 import './page.css';
-import About from './about/page';
+import AboutBio from '@/components/AboutBio';
 import SkillsMarquee from '@/components/SkillsMarquee';
 
 export default async function Home() {
@@ -44,7 +44,11 @@ export default async function Home() {
           <p className="hero-quote">YOU ARE THE WAY &amp; THE WAYFARERS.</p>
         </div>
       </section>
-      <About />
+
+      {/* About Section */}
+      <div className="home-about-section">
+        <AboutBio />
+      </div>
       <SkillsMarquee />
       {/* Recent Things (Bento Grid) Section */}
       <section className="work-grid">

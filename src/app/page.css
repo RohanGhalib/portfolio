@@ -380,16 +380,21 @@ body.hero-bg-loaded .hero-quote {
   }
 }
 
-/* Home Page About Section Spacing Override */
-.home-container .about-container {
-  padding-top: 1rem;
-  padding-bottom: 3.5rem;
-  min-height: auto;
+/* Home Page About Section Spacing */
+.home-about-section,
+.home-container .about-container,
+.home-container .about-content-section {
+  padding: 3rem 2rem 5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  width: 100%;
 }
 
 @media (max-width: 768px) {
-  .home-container .about-container {
-    padding-top: 0.5rem;
-    padding-bottom: 2.5rem;
+  .home-about-section,
+  .home-container .about-container,
+  .home-container .about-content-section {
+    padding: 1.5rem 1.5rem 3.5rem;
   }
 }

@@ -1,0 +1,745 @@
+/* ============================================================
+   BOOKSHELF COMPONENT (OPTION C: REALISTIC 3D MAROON MAHOGANY SHELF)
+   Aesthetic: Warm Cotton, Apple Garamond, Deep Maroon Mahogany Wood
+   ============================================================ */
+
+.bookshelf-wrapper {
+  position: relative;
+  width: 100%;
+  margin: 3.5rem 0 2rem;
+}
+
+.bookshelf-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+}
+
+.bookshelf-title {
+  font-family: "Apple Garamond", "Garamond", serif;
+  font-size: clamp(2.2rem, 4vw, 3.2rem);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--foreground);
+}
+
+.bookshelf-title-italic {
+  font-style: italic;
+}
+
+.bookshelf-link-btn {
+  font-family: Arial, sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--cherry-red);
+  padding: 0.5rem 1.15rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(129, 1, 0, 0.25);
+  background: rgba(129, 1, 0, 0.03);
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.bookshelf-link-btn:hover {
+  background: var(--cherry-red);
+  color: var(--cotton);
+  border-color: var(--cherry-red);
+  transform: translateY(-1px);
+}
+
+/* --- THE SHELF CHAMBER (Completely Clean & Floating) --- */
+.shelf-chamber {
+  position: relative;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 2.5rem 0 1rem;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+/* ============================================================
+   2. UNIFIED 3D LIBRARY SHELF & DYNAMIC LEANING PHYSICS
+   ============================================================ */
+.shelf-viewport-scaler {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+  overflow: visible !important;
+}
+
+.shelf-stage {
+  --shelf-scale: 1;
+  --shelf-base-width: 640px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  position: relative;
+  width: var(--shelf-base-width);
+  min-width: var(--shelf-base-width);
+  max-width: var(--shelf-base-width);
+  margin: 0 auto;
+  padding-bottom: 0;
+  transform: scale(var(--shelf-scale));
+  transform-origin: top center;
+  margin-bottom: calc((1 - var(--shelf-scale)) * -270px);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), margin-bottom 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: visible !important;
+}
+
+.shelf-stage.stage-compact {
+  --shelf-base-width: 640px;
+}
+
+.shelf-stage.stage-full {
+  --shelf-base-width: 820px;
+}
+
+.spine-shelf-stack {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: 3px;
+  width: 100%;
+  overflow: visible !important;
+  padding: 2rem 35px 0 45px;
+  perspective: 1200px;
+  transform-style: preserve-3d;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  margin-bottom: 0 !important;
+}
+
+
+.spine-shelf-stack::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.book-spine-item {
+  position: relative;
+  width: var(--spine-width, 38px);
+  height: 224px;
+  transform-style: preserve-3d;
+  cursor: pointer;
+  user-select: none;
+  flex-shrink: 0;
+  transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1), z-index 0.3s ease;
+  overflow: visible !important;
+}
+
+/* Default resting state */
+.book-spine-item {
+  transform: translateX(0) rotateZ(0);
+}
+
+/* DYNAMIC DOMINO / LEANING PHYSICS:
+   When a book is hovered, all books to its right part aside with a subtle 5.5deg lean,
+   creating physical clearance so the opened cover never clips through neighboring books! */
+.book-spine-item.is-leaning-aside {
+  transform: translateX(118px) rotateZ(5.5deg);
+  transform-origin: bottom right;
+  transition: transform 0.44s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ACTIVE PULLED-OUT BOOK */
+.book-spine-item.is-active-pulled {
+  z-index: 55 !important;
+}
+
+.book-spine-item.is-locked .spine-face {
+  outline: 2px solid rgba(254, 240, 138, 0.6);
+  outline-offset: -2px;
+}
+
+.book-3d-object {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform-origin: left bottom;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: visible !important;
+}
+
+.book-spine-item.is-active-pulled .book-3d-object {
+  transform: translateZ(92px) translateY(-24px) rotateY(-34deg);
+}
+
+/* 1. SPINE FRONT FACE */
+.spine-face {
+  position: absolute;
+  inset: 0;
+  background: var(--spine-bg);
+  color: var(--spine-color);
+  border-radius: 4px 4px 1px 1px;
+  padding: 0.6rem 0.2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 
+    inset 3px 0 4px rgba(255,255,255,0.22),
+    inset -3px 0 5px rgba(0,0,0,0.5),
+    -3px 2px 6px rgba(0,0,0,0.3);
+  border-top: 1px solid rgba(255,255,255,0.25);
+  transform: translateZ(0);
+  transition: box-shadow 0.4s ease;
+  overflow: hidden;
+}
+
+.book-spine-item.is-active-pulled .spine-face {
+  box-shadow: 
+    inset 3px 0 5px rgba(255,255,255,0.4),
+    inset -3px 0 6px rgba(0,0,0,0.6),
+    -14px 16px 28px rgba(0,0,0,0.55);
+}
+
+/* Custom Spine Image Skin (e.g. The Alchemist) */
+.spine-custom-skin {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.spine-skin-img {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+}
+
+.spine-skin-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, 
+    rgba(0, 0, 0, 0.4) 0%, 
+    rgba(255, 255, 255, 0.22) 28%, 
+    transparent 65%, 
+    rgba(0, 0, 0, 0.45) 100%
+  );
+  pointer-events: none;
+}
+
+.spine-headband {
+  width: 90%;
+  height: 3px;
+  background: repeating-linear-gradient(
+    90deg,
+    #810100,
+    #810100 2px,
+    #EDEBDD 2px,
+    #EDEBDD 4px
+  );
+  border-radius: 1px;
+  opacity: 0.8;
+}
+
+.spine-rib {
+  width: 82%;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.28);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  margin: 2px auto;
+  border-radius: 1px;
+}
+
+.spine-text-wrapper {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  transform: rotate(180deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  height: 100%;
+  max-height: 140px;
+  overflow: hidden;
+}
+
+.spine-title {
+  font-family: "Apple Garamond", "Garamond", serif;
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.spine-title.urdu {
+  font-family: "Noto Nastaliq Urdu", serif;
+  font-size: 0.95rem;
+  line-height: 1.8;
+}
+
+.spine-author {
+  font-family: Arial, sans-serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.8;
+  white-space: nowrap;
+}
+
+/* 2. SIDE FRONT COVER (Revealed in 3D when book pulls out) */
+.book-side-cover {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  width: 148px;
+  height: 100%;
+  transform-origin: left center;
+  transform: rotateY(90deg);
+  border-radius: 0 5px 5px 0;
+  overflow: hidden;
+  box-shadow: 4px 8px 22px rgba(0,0,0,0.55);
+  background-color: var(--noir-black);
+  border-top: 1px solid rgba(255,255,255,0.2);
+  border-bottom: 2px solid rgba(0,0,0,0.6);
+  pointer-events: none;
+}
+
+.book-side-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.book-side-crease-overlay {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 14px;
+  background: linear-gradient(90deg, rgba(0,0,0,0.65) 0%, rgba(255,255,255,0.15) 35%, transparent 100%);
+  pointer-events: none;
+}
+
+.book-side-gloss {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, rgba(255,255,255,0.16) 0%, transparent 45%, rgba(0,0,0,0.22) 100%);
+  pointer-events: none;
+}
+
+/* 3. TOP HEAD OF BOOK (Pages edge) */
+.book-top-pages {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 148px;
+  transform-origin: top center;
+  transform: rotateX(-90deg);
+  background: linear-gradient(180deg, #d8ceba 0%, #f4eee2 45%, #cfc4af 100%);
+  box-shadow: inset 0 2px 5px rgba(0,0,0,0.3);
+  pointer-events: none;
+}
+
+.spine-floor-shadow {
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: rgba(30, 5, 5, 0.5);
+  filter: blur(3px);
+  border-radius: 50%;
+  transition: all 0.4s ease;
+  pointer-events: none;
+}
+
+.book-spine-item.is-active-pulled .spine-floor-shadow {
+  bottom: -24px;
+  left: -24px;
+  width: 150%;
+  height: 20px;
+  filter: blur(10px);
+  background: rgba(30, 5, 5, 0.55);
+  transform: rotate(-3deg);
+}
+
+/* ============================================================
+   --- POLISHED MAROON MAHOGANY WOOD SHELF SLAB ---
+   Deep Cherry/Rosewood grain, golden-amber bevel, rich depth
+   ============================================================ */
+.wood-shelf-plank {
+  position: relative;
+  width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+  height: 24px;
+  margin-top: 0;
+  /* Deep polished maroon-mahogany grain with rich wine undertones */
+  background: linear-gradient(180deg, 
+    #660a0a 0%, 
+    #4d0707 25%, 
+    #330404 65%, 
+    #1f0202 100%
+  );
+  border-radius: 3px 3px 6px 6px;
+  /* Seamless contact shadow attached DIRECTLY to the underside of the plank (ZERO GAP) */
+  box-shadow: 
+    0 1px 3px rgba(15, 2, 2, 0.8),
+    0 4px 10px rgba(25, 3, 3, 0.5),
+    0 16px 28px rgba(27, 23, 23, 0.28),
+    inset 0 1px 0 rgba(255, 200, 160, 0.4),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.65);
+  z-index: 10;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.4);
+}
+
+/* Top Bevel / Specular Chamfer of the Mahogany Slab */
+.wood-shelf-plank::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: linear-gradient(90deg, 
+    #4a0a0a 0%, 
+    #7a1a1a 18%, 
+    #992c2c 45%, 
+    #aa3535 50%, 
+    #992c2c 55%, 
+    #7a1a1a 82%, 
+    #4a0a0a 100%
+  );
+  transform: perspective(140px) rotateX(25deg);
+  transform-origin: bottom;
+  box-shadow: 
+    inset 0 1px 2px rgba(255, 230, 200, 0.55),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.4);
+}
+
+/* Ambient shadow cast directly onto background - starts with slight overlap to guarantee NO GAP */
+.wood-shelf-shadow {
+  position: absolute;
+  top: calc(100% - 2px);
+  width: 100%;
+  left: 0;
+  height: 34px;
+  background: linear-gradient(180deg, 
+    rgba(25, 3, 3, 0.5) 0%, 
+    rgba(25, 3, 3, 0.28) 25%, 
+    rgba(25, 3, 3, 0.08) 65%, 
+    transparent 100%
+  );
+  filter: blur(4px);
+  border-radius: 0 0 10px 10px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* --- INTERACTIVE READING DETAIL PANEL --- */
+.book-detail-drawer {
+  position: relative;
+  background-color: var(--noir-black);
+  color: var(--cotton);
+  border-radius: 24px;
+  overflow: hidden;
+  transition: opacity 0.35s ease, max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1), margin-top 0.35s ease, padding 0.35s ease;
+}
+
+.book-detail-drawer.is-blank {
+  opacity: 0;
+  max-height: 0;
+  padding: 0 1.75rem;
+  margin-top: 0;
+  border: 1px solid transparent;
+  pointer-events: none;
+}
+
+.book-detail-drawer.is-active {
+  opacity: 1;
+  max-height: 650px;
+  padding: 1.75rem;
+  margin-top: 2rem;
+  border: 1px solid rgba(129, 1, 0, 0.3);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.25);
+  pointer-events: auto;
+}
+
+@media (min-width: 768px) {
+  .book-detail-drawer.is-active {
+    padding: 2.25rem;
+  }
+}
+
+.book-detail-glow {
+  position: absolute;
+  top: -80px;
+  right: -80px;
+  width: 260px;
+  height: 260px;
+  background: radial-gradient(circle, rgba(129, 1, 0, 0.35) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.detail-content-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  align-items: center;
+  position: relative;
+  z-index: 5;
+}
+
+@media (min-width: 640px) {
+  .detail-content-grid {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 2rem;
+  }
+}
+
+.detail-cover-wrapper {
+  width: 120px;
+  flex-shrink: 0;
+}
+
+@media (min-width: 768px) {
+  .detail-cover-wrapper {
+    width: 140px;
+  }
+}
+
+.detail-cover-box {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  border-radius: 4px 8px 8px 4px;
+  overflow: hidden;
+  box-shadow: -4px 8px 24px rgba(0,0,0,0.6);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.detail-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.detail-info-block {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  text-align: left;
+}
+
+.detail-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.detail-status-pill {
+  font-family: Arial, sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  background-color: var(--cherry-red);
+  color: var(--cotton);
+}
+
+.detail-year-tag {
+  font-family: Arial, sans-serif;
+  font-size: 0.8rem;
+  opacity: 0.6;
+}
+
+.detail-stars {
+  color: #facc15;
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+}
+
+.detail-book-title {
+  font-family: "Apple Garamond", "Garamond", serif;
+  font-size: clamp(1.6rem, 2.5vw, 2.2rem);
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--cotton);
+  margin-top: 0.1rem;
+}
+
+.detail-book-author {
+  font-family: Arial, sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.75;
+}
+
+.detail-quote-box {
+  margin: 0.5rem 0;
+  padding: 0.75rem 1rem;
+  background: rgba(255, 255, 255, 0.04);
+  border-left: 2px solid var(--cherry-red);
+  border-radius: 0 8px 8px 0;
+  font-family: "Apple Garamond", "Garamond", serif;
+  font-style: italic;
+  font-size: 1.05rem;
+  line-height: 1.45;
+  color: rgba(237, 235, 221, 0.95);
+}
+
+.detail-quote-box.urdu {
+  font-family: "Noto Nastaliq Urdu", serif;
+  font-style: normal;
+  font-size: 1.1rem;
+  line-height: 2;
+  direction: rtl;
+  text-align: right;
+  border-left: none;
+  border-right: 2px solid var(--cherry-red);
+  border-radius: 8px 0 0 8px;
+}
+
+.detail-notes-section {
+  margin-top: 0.25rem;
+}
+
+.detail-notes-label {
+  font-family: Arial, sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  opacity: 0.5;
+  margin-bottom: 0.25rem;
+}
+
+.detail-notes-text {
+  font-family: Arial, sans-serif;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  opacity: 0.85;
+}
+
+/* Category Filter Tabs (Standalone Page) */
+.library-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 2rem;
+  align-items: center;
+}
+
+.library-filter-btn {
+  font-family: Arial, sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.5rem 1.15rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border-color);
+  background: transparent;
+  color: var(--foreground);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.library-filter-btn:hover {
+  border-color: var(--cherry-red);
+  color: var(--cherry-red);
+}
+
+.library-filter-btn.active {
+  background-color: var(--noir-black);
+  color: var(--cotton);
+  border-color: var(--noir-black);
+}
+
+/* ============================================================
+   RESPONSIVE SCALING BREAKPOINTS:
+   Scales down the entire 3D physical shelf on mobile phones and tablets
+   so all books and the mahogany plank fit seamlessly without overflowing!
+   ============================================================ */
+@media (max-width: 1024px) {
+  .shelf-stage.stage-compact {
+    --shelf-scale: 0.95;
+  }
+  .shelf-stage.stage-full {
+    --shelf-scale: 0.82;
+  }
+}
+
+@media (max-width: 820px) {
+  .shelf-stage.stage-compact {
+    --shelf-scale: 0.86;
+  }
+  .shelf-stage.stage-full {
+    --shelf-scale: 0.70;
+  }
+}
+
+@media (max-width: 680px) {
+  .shelf-chamber {
+    padding: 1rem 0 0.5rem;
+  }
+  .shelf-stage.stage-compact {
+    --shelf-scale: 0.72;
+  }
+  .shelf-stage.stage-full {
+    --shelf-scale: 0.56;
+  }
+  .detail-content-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    text-align: center;
+  }
+  .detail-cover-wrapper {
+    margin: 0 auto;
+    max-width: 120px;
+  }
+  .detail-info-block {
+    text-align: center;
+    align-items: center;
+  }
+  .detail-meta-row {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 520px) {
+  .shelf-stage.stage-compact {
+    --shelf-scale: 0.58;
+  }
+  .shelf-stage.stage-full {
+    --shelf-scale: 0.46;
+  }
+}
+
+@media (max-width: 420px) {
+  .shelf-stage.stage-compact {
+    --shelf-scale: 0.50;
+  }
+  .shelf-stage.stage-full {
+    --shelf-scale: 0.40;
+  }
+}
+
+@media (max-width: 360px) {
+  .shelf-stage.stage-compact {
+    --shelf-scale: 0.44;
+  }
+  .shelf-stage.stage-full {
+    --shelf-scale: 0.35;
+  }
+}
