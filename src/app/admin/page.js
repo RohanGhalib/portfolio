@@ -181,10 +181,16 @@ export default function Admin() {
   const fetchBooksData = async () => {
     setBooksLoading(true);
     try {
-      const { books: fetchedBooks, config: fetchedConfig } = await fetchBooksAndConfig();
+      const { books: fetchedBooks, config: fetchedConfig, needsSeed } = await fetchBooksAndConfig();
       setBooks(fetchedBooks || []);
       if (fetchedConfig) {
         setBookshelfConfig(fetchedConfig);
+      }
+      // Silently auto-seed default books if not already in database
+      if (needsSeed && fetchedBooks && fetchedBooks.length > 0) {
+        seedInitialBooks(fetchedBooks).catch(err => {
+          console.warn('Auto-seeding bookshelf data note:', err.message);
+        });
       }
     } catch (err) {
       console.error('Failed to load books:', err);
@@ -356,20 +362,6 @@ export default function Admin() {
       ...bookshelfConfig,
       categories: updatedCategories
     });
-  };
-
-  const handleSeedBooks = async () => {
-    if (!confirm('This will seed the default 15 curated books into your Supabase database. Proceed?')) return;
-    try {
-      setUploadingState({ active: true, progress: 50, label: 'Seeding books to Supabase...' });
-      const seeded = await seedInitialBooks();
-      setBooks(seeded);
-      alert('Successfully seeded 15 books into Supabase!');
-    } catch (err) {
-      alert(`Error seeding books: ${err.message}`);
-    } finally {
-      setUploadingState({ active: false, progress: 0, label: '' });
-    }
   };
 
   // ── Auth actions ───────────────────────────────────────────────────────────
@@ -1039,17 +1031,6 @@ export default function Admin() {
                 <p style={{ opacity: 0.7, margin: '0.4rem 0 0', fontSize: '0.95rem' }}>
                   Manage books, front covers &amp; spines, ratings, personal reflections, and category filters.
                 </p>
-              </div>
-              <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-                <button
-                  type="button"
-                  className="cancel-btn"
-                  onClick={handleSeedBooks}
-                  style={{ fontSize: '0.85rem', padding: '0.6rem 1.2rem', whiteSpace: 'nowrap' }}
-                  title="Seed the default 15 books into Supabase if your database is empty"
-                >
-                  ⚡ Sync Default 15 Books to DB
-                </button>
               </div>
             </div>
 

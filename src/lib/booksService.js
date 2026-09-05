@@ -71,6 +71,7 @@ export function bookToDb(book, order = 0) {
 export async function fetchBooksAndConfig() {
   let books = null;
   let config = null;
+  let hasStoredData = false;
 
   // 1. Try querying native 'books' table
   try {
@@ -81,6 +82,7 @@ export async function fetchBooksAndConfig() {
 
     if (!booksErr && booksDataRows && booksDataRows.length > 0) {
       books = booksDataRows.map(dbToBook);
+      hasStoredData = true;
     }
   } catch (err) {
     // If table doesn't exist, proceed to settings fallback
@@ -110,6 +112,7 @@ export async function fetchBooksAndConfig() {
             ...b,
             displayOrder: typeof b.displayOrder === 'number' ? b.displayOrder : idx
           }));
+          hasStoredData = true;
         }
       }
     }
@@ -129,7 +132,7 @@ export async function fetchBooksAndConfig() {
     config = { ...DEFAULT_BOOKSHELF_CONFIG };
   }
 
-  return { books, config };
+  return { books, config, needsSeed: !hasStoredData };
 }
 
 /**
@@ -161,8 +164,7 @@ export async function saveBook(bookData, isEditing, currentBooks = []) {
 
   const { error: settingsError } = await supabase.from('settings').upsert({
     key: 'bookshelf_data',
-    value: updatedList,
-    updated_at: new Date().toISOString()
+    value: updatedList
   });
 
   if (settingsError) {
@@ -187,8 +189,7 @@ export async function deleteBook(bookId, currentBooks = []) {
   const updatedList = currentBooks.filter(b => b.id !== bookId);
   const { error: settingsError } = await supabase.from('settings').upsert({
     key: 'bookshelf_data',
-    value: updatedList,
-    updated_at: new Date().toISOString()
+    value: updatedList
   });
 
   if (settingsError) {
@@ -204,8 +205,7 @@ export async function deleteBook(bookId, currentBooks = []) {
 export async function saveFilterConfig(config) {
   const { error } = await supabase.from('settings').upsert({
     key: 'bookshelf_config',
-    value: config,
-    updated_at: new Date().toISOString()
+    value: config
   });
 
   if (error) throw error;
@@ -227,8 +227,7 @@ export async function seedInitialBooks(booksToSeed = booksData) {
   // 2. Save to settings.bookshelf_data
   const { error } = await supabase.from('settings').upsert({
     key: 'bookshelf_data',
-    value: booksToSeed,
-    updated_at: new Date().toISOString()
+    value: booksToSeed
   });
 
   if (error) throw error;
@@ -236,8 +235,7 @@ export async function seedInitialBooks(booksToSeed = booksData) {
   // Also seed default config if missing
   await supabase.from('settings').upsert({
     key: 'bookshelf_config',
-    value: DEFAULT_BOOKSHELF_CONFIG,
-    updated_at: new Date().toISOString()
+    value: DEFAULT_BOOKSHELF_CONFIG
   });
 
   return booksToSeed;
