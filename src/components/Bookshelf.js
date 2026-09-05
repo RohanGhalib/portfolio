@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { booksData } from '@/lib/booksData';
+import { fetchBooksAndConfig, DEFAULT_BOOKSHELF_CONFIG } from '@/lib/booksService';
 import './Bookshelf.css';
 
 export default function Bookshelf({ 
@@ -11,25 +12,48 @@ export default function Bookshelf({
   showHeader = true,
   title = "the reading room"
 }) {
+  const [allBooks, setAllBooks] = useState(booksData);
+  const [config, setConfig] = useState(DEFAULT_BOOKSHELF_CONFIG);
   const [hoveredBookId, setHoveredBookId] = useState(null);
   const [lockedBookId, setLockedBookId] = useState(null);
-  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [selectedCategory, setSelectedCategory] = useState('__primary__');
 
-  const categories = ['All', 'Design & Art', 'Software Craft', 'Philosophy', 'Urdu Literature'];
+  // Fetch live books & config from Supabase
+  useEffect(() => {
+    let isMounted = true;
+    fetchBooksAndConfig().then(({ books: fetchedBooks, config: fetchedConfig }) => {
+      if (isMounted) {
+        if (fetchedBooks && fetchedBooks.length > 0) {
+          setAllBooks(fetchedBooks);
+        }
+        if (fetchedConfig) {
+          setConfig(fetchedConfig);
+        }
+      }
+    }).catch(err => {
+      console.error('Bookshelf fetch error:', err);
+    });
+    return () => { isMounted = false; };
+  }, []);
 
-  // Filter books if category is selected
-  const filteredBooks = selectedCategory === 'All'
-    ? booksData
-    : booksData.filter(b => b.category === selectedCategory);
+  // Filter books according to category or primary/top setting
+  const isPrimarySelected = selectedCategory === '__primary__';
+  const filteredBooks = isPrimarySelected
+    ? (config.primaryFilterBehavior === 'all' 
+        ? allBooks 
+        : allBooks.filter(b => b.spotlight))
+    : allBooks.filter(b => b.category === selectedCategory);
 
-  // In compact mode (/about), show a curated selection of books
+  // In compact mode (/about), show curated top books
   const displayBooks = isCompact
-    ? filteredBooks.slice(0, 10)
-    : filteredBooks;
+    ? (allBooks.filter(b => b.spotlight).length > 0
+        ? allBooks.filter(b => b.spotlight).slice(0, 10)
+        : allBooks.slice(0, 10))
+    : (filteredBooks.length > 0 ? filteredBooks : allBooks);
 
   // Active book is either locked by click, or currently hovered
   const activeBookId = lockedBookId || hoveredBookId;
-  const activeBook = activeBookId ? booksData.find(b => b.id === activeBookId) : null;
+  const activeBook = activeBookId ? allBooks.find(b => b.id === activeBookId) : null;
   const activeIndex = activeBook ? displayBooks.findIndex(b => b.id === activeBook.id) : -1;
 
   const handleBookClick = (bookId) => {
@@ -69,7 +93,21 @@ export default function Bookshelf({
       {/* Category Filter Bar (Visible in full mode on standalone library page) */}
       {!isCompact && (
         <div className="library-filter-bar reveal-on-scroll">
-          {categories.map((cat) => (
+          {/* Primary / Top Filter Button */}
+          <button
+            key="__primary__"
+            className={`library-filter-btn ${selectedCategory === '__primary__' ? 'active' : ''}`}
+            onClick={() => {
+              setSelectedCategory('__primary__');
+              setHoveredBookId(null);
+              setLockedBookId(null);
+            }}
+          >
+            {config.primaryFilterLabel || 'Top'}
+          </button>
+
+          {/* Dynamic Category Filter Buttons */}
+          {(config.categories || []).map((cat) => (
             <button
               key={cat}
               className={`library-filter-btn ${selectedCategory === cat ? 'active' : ''}`}

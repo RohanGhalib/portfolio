@@ -816,3 +816,149 @@ body.admin-editing .nav-container {
     border-bottom: 1px solid rgba(27, 23, 23, 0.1);
   }
 }
+
+/* ============================================================
+   BOOKSHELF & READING ROOM ADMIN STYLES
+   ============================================================ */
+.bookshelf-admin-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  border-bottom: 1px solid rgba(27, 23, 23, 0.1);
+  padding-bottom: 1.25rem;
+}
+
+.filter-manager-card {
+  background-color: rgba(129, 1, 0, 0.03) !important;
+  border: 1px solid rgba(129, 1, 0, 0.15) !important;
+}
+
+.category-edit-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background-color: var(--cotton);
+  border: 1px solid rgba(27, 23, 23, 0.2);
+  border-radius: 9999px;
+  padding: 0.25rem 0.6rem 0.25rem 0.85rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.category-pill-input {
+  border: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+  font-size: 0.85rem !important;
+  font-weight: 600 !important;
+  color: var(--noir-black) !important;
+  width: auto !important;
+  min-width: 60px !important;
+  max-width: 140px !important;
+  outline: none !important;
+}
+
+.category-pill-delete {
+  background: transparent;
+  border: none;
+  color: var(--cherry-red);
+  font-weight: bold;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 0.15rem;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+.category-pill-delete:hover {
+  opacity: 1;
+}
+
+.admin-book-card {
+  display: flex;
+  gap: 1rem;
+  background-color: var(--cotton);
+  border: 1px solid rgba(27, 23, 23, 0.1);
+  border-radius: 16px;
+  padding: 1.25rem;
+  box-shadow: 0 4px 12px rgba(27, 23, 23, 0.03);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.admin-book-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(27, 23, 23, 0.07);
+}
+
+.admin-book-cover-thumb {
+  width: 52px;
+  height: 78px;
+  border-radius: 4px;
+  overflow: hidden;
+  background-color: #e5e7eb;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.admin-book-cover-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-book-spine-thumb {
+  width: 26px;
+  height: 78px;
+  border-radius: 2px;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.admin-book-spine-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+
+.book-category-pill {
+  font-family: Arial, sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.15rem 0.5rem;
+  background-color: rgba(27, 23, 23, 0.06);
+  border-radius: 9999px;
+  color: var(--noir-black);
+}
+
+.book-top-pill {
+  font-family: Arial, sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.15rem 0.5rem;
+  background-color: rgba(129, 1, 0, 0.1);
+  color: var(--cherry-red);
+  border-radius: 9999px;
+}
+
+.book-urdu-pill {
+  font-family: "Noto Nastaliq Urdu", serif;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  padding: 0.1rem 0.5rem;
+  background-color: rgba(0, 43, 102, 0.1);
+  color: #002b66;
+  border-radius: 9999px;
+}
