@@ -13,10 +13,10 @@ export default function AboutBio() {
         <div className="about-photo-card">
           <div className="profile-image-container">
             <Image
-              src="/profile.jpg"
+              src="/rohan.png"
               alt="Muhammad Rohan Ghalib"
-              width={500}
-              height={500}
+              width={640}
+              height={853}
               className="profile-image"
               priority
             />
