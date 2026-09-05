@@ -78,3 +78,21 @@ BEGIN
             WITH CHECK (bucket_id = 'portfolio');
     END IF;
 END $$;
+
+-- 6. Allow authenticated admin to update settings table
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policies 
+        WHERE tablename = 'settings' 
+        AND schemaname = 'public' 
+        AND policyname = 'Authenticated users can manage settings'
+    ) THEN
+        CREATE POLICY "Authenticated users can manage settings" 
+            ON public.settings 
+            FOR ALL 
+            TO authenticated 
+            USING (true) 
+            WITH CHECK (true);
+    END IF;
+END $$;

@@ -66,7 +66,70 @@ export function bookToDb(book, order = 0) {
 }
 
 /**
- * Fetch books and filter configuration from Supabase with fallback to defaults
+ * Helper: Save JSON data to Supabase Storage bucket 'portfolio'
+ */
+export async function saveToStorage(filePath, data) {
+  try {
+    const jsonStr = JSON.stringify(data, null, 2);
+    const body = typeof Blob !== 'undefined'
+      ? new Blob([jsonStr], { type: 'application/json' })
+      : Buffer.from(jsonStr, 'utf8');
+
+    const { error } = await supabase.storage
+      .from('portfolio')
+      .upload(filePath, body, {
+        contentType: 'application/json',
+        upsert: true
+      });
+
+    if (error) {
+      console.warn(`Storage save warning (${filePath}):`, error.message);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.warn(`Storage save exception (${filePath}):`, err.message);
+    return false;
+  }
+}
+
+/**
+ * Helper: Read JSON data from Supabase Storage bucket 'portfolio'
+ */
+export async function readFromStorage(filePath) {
+  try {
+    const { data, error } = await supabase.storage
+      .from('portfolio')
+      .download(filePath);
+
+    if (!error && data) {
+      const text = await data.text();
+      return JSON.parse(text);
+    }
+  } catch (err) {
+    // Proceed to HTTP fetch fallback
+  }
+
+  try {
+    const { data: { publicUrl } } = supabase.storage
+      .from('portfolio')
+      .getPublicUrl(filePath);
+
+    if (publicUrl) {
+      const res = await fetch(`${publicUrl}?t=${Date.now()}`);
+      if (res.ok) {
+        return await res.json();
+      }
+    }
+  } catch (err) {
+    // ignore
+  }
+
+  return null;
+}
+
+/**
+ * Fetch books and filter configuration from Supabase with multi-tier fallback
  */
 export async function fetchBooksAndConfig() {
   let books = null;
@@ -85,7 +148,7 @@ export async function fetchBooksAndConfig() {
       hasStoredData = true;
     }
   } catch (err) {
-    // If table doesn't exist, proceed to settings fallback
+    // Table may not exist yet
   }
 
   // 2. Query settings table for custom filter configuration and/or bookshelf_data
@@ -95,7 +158,7 @@ export async function fetchBooksAndConfig() {
       .select('key, value')
       .in('key', ['bookshelf_config', 'bookshelf_data']);
 
-    if (!settingsErr && settingsRows) {
+    if (!settingsErr && settingsRows && settingsRows.length > 0) {
       const configRow = settingsRows.find(r => r.key === 'bookshelf_config');
       if (configRow?.value) {
         config = {
@@ -104,7 +167,6 @@ export async function fetchBooksAndConfig() {
         };
       }
 
-      // If 'books' table had no data or does not exist, use settings.bookshelf_data
       if (!books || books.length === 0) {
         const booksRow = settingsRows.find(r => r.key === 'bookshelf_data');
         if (booksRow?.value && Array.isArray(booksRow.value) && booksRow.value.length > 0) {
@@ -117,10 +179,40 @@ export async function fetchBooksAndConfig() {
       }
     }
   } catch (err) {
-    // Proceed to default data
+    // Proceed to storage fallback
   }
 
-  // 3. Fallback to default books and default filter configuration
+  // 3. Query Supabase Storage JSON (resilient fallback if DB table or settings RLS is blocked)
+  if (!books || books.length === 0) {
+    try {
+      const storageBooks = await readFromStorage('books/bookshelf_data.json');
+      if (Array.isArray(storageBooks) && storageBooks.length > 0) {
+        books = storageBooks.map((b, idx) => ({
+          ...b,
+          displayOrder: typeof b.displayOrder === 'number' ? b.displayOrder : idx
+        }));
+        hasStoredData = true;
+      }
+    } catch (err) {
+      // Fall through
+    }
+  }
+
+  if (!config) {
+    try {
+      const storageConfig = await readFromStorage('books/bookshelf_config.json');
+      if (storageConfig && typeof storageConfig === 'object') {
+        config = {
+          ...DEFAULT_BOOKSHELF_CONFIG,
+          ...storageConfig
+        };
+      }
+    } catch (err) {
+      // Fall through
+    }
+  }
+
+  // 4. Fallback to default books and default filter configuration
   if (!books || books.length === 0) {
     books = booksData.map((b, idx) => ({
       ...b,
@@ -136,7 +228,7 @@ export async function fetchBooksAndConfig() {
 }
 
 /**
- * Save (insert or update) a book in Supabase with dual-persistence
+ * Save (insert or update) a book in Supabase with multi-tier persistence
  */
 export async function saveBook(bookData, isEditing, currentBooks = []) {
   const book = {
@@ -146,74 +238,134 @@ export async function saveBook(bookData, isEditing, currentBooks = []) {
     spotlight: bookData.spotlight !== undefined ? Boolean(bookData.spotlight) : true,
     isUrdu: Boolean(bookData.isUrdu),
     spineWidth: bookData.spineWidth ? (bookData.spineWidth.endsWith('px') ? bookData.spineWidth : `${bookData.spineWidth}px`) : '38px',
-    displayOrder: typeof bookData.displayOrder === 'number' ? bookData.displayOrder : (isEditing ? 0 : currentBooks.length)
+    displayOrder: typeof bookData.displayOrder === 'number' ? bookData.displayOrder : 0
   };
 
-  // Attempt write to public.books table
-  try {
-    const dbRow = bookToDb(book, book.displayOrder);
-    await supabase.from('books').upsert(dbRow);
-  } catch (err) {
-    // Table may not exist yet
-  }
-
-  // Sync to settings.bookshelf_data
+  // Prepend newly added books so they appear immediately at the front of the shelf
   const updatedList = isEditing
     ? currentBooks.map(b => b.id === book.id ? book : b)
-    : [...currentBooks.filter(b => b.id !== book.id), book];
+    : [book, ...currentBooks.filter(b => b.id !== book.id)];
 
-  const { error: settingsError } = await supabase.from('settings').upsert({
-    key: 'bookshelf_data',
-    value: updatedList
-  });
+  let savedCount = 0;
+  let errors = [];
 
-  if (settingsError) {
-    console.warn('Could not update settings.bookshelf_data:', settingsError.message);
+  // 1. Attempt write to public.books table
+  try {
+    const dbRow = bookToDb(book, book.displayOrder);
+    const { error: booksErr } = await supabase.from('books').upsert(dbRow);
+    if (!booksErr) {
+      savedCount++;
+    } else {
+      errors.push(`books table: ${booksErr.message}`);
+    }
+  } catch (err) {
+    errors.push(`books table: ${err.message}`);
+  }
+
+  // 2. Sync to settings.bookshelf_data
+  try {
+    const { error: settingsError } = await supabase.from('settings').upsert({
+      key: 'bookshelf_data',
+      value: updatedList
+    });
+    if (!settingsError) {
+      savedCount++;
+    } else {
+      errors.push(`settings table: ${settingsError.message}`);
+    }
+  } catch (err) {
+    errors.push(`settings table: ${err.message}`);
+  }
+
+  // 3. Sync to Supabase Storage ('books/bookshelf_data.json')
+  try {
+    const storageSuccess = await saveToStorage('books/bookshelf_data.json', updatedList);
+    if (storageSuccess) {
+      savedCount++;
+    } else {
+      errors.push('storage: could not write books/bookshelf_data.json');
+    }
+  } catch (err) {
+    errors.push(`storage: ${err.message}`);
+  }
+
+  // If none of the 3 destinations succeeded, alert the user with the exact failure details
+  if (savedCount === 0) {
+    throw new Error(`Failed to save book to database or storage: ${errors.join('; ')}`);
   }
 
   return { book, books: updatedList };
 }
 
 /**
- * Delete a book from Supabase
+ * Delete a book from Supabase across all storage layers
  */
 export async function deleteBook(bookId, currentBooks = []) {
-  // Attempt delete from public.books
+  // 1. Attempt delete from public.books
   try {
     await supabase.from('books').delete().eq('id', bookId);
   } catch (err) {
-    // Table may not exist
+    // Ignore if table missing
   }
 
-  // Sync to settings.bookshelf_data
   const updatedList = currentBooks.filter(b => b.id !== bookId);
-  const { error: settingsError } = await supabase.from('settings').upsert({
-    key: 'bookshelf_data',
-    value: updatedList
-  });
 
-  if (settingsError) {
-    console.warn('Could not update settings.bookshelf_data on delete:', settingsError.message);
+  // 2. Sync to settings.bookshelf_data
+  try {
+    await supabase.from('settings').upsert({
+      key: 'bookshelf_data',
+      value: updatedList
+    });
+  } catch (err) {
+    // Ignore
+  }
+
+  // 3. Sync to Supabase Storage
+  try {
+    await saveToStorage('books/bookshelf_data.json', updatedList);
+  } catch (err) {
+    // Ignore
   }
 
   return updatedList;
 }
 
 /**
- * Save filter configuration to Supabase
+ * Save filter configuration across all storage layers
  */
 export async function saveFilterConfig(config) {
-  const { error } = await supabase.from('settings').upsert({
-    key: 'bookshelf_config',
-    value: config
-  });
+  let savedCount = 0;
+  let lastError = null;
 
-  if (error) throw error;
+  // 1. Sync to settings table
+  try {
+    const { error } = await supabase.from('settings').upsert({
+      key: 'bookshelf_config',
+      value: config
+    });
+    if (!error) savedCount++;
+    else lastError = error;
+  } catch (err) {
+    lastError = err;
+  }
+
+  // 2. Sync to Supabase Storage
+  try {
+    const storageSuccess = await saveToStorage('books/bookshelf_config.json', config);
+    if (storageSuccess) savedCount++;
+  } catch (err) {
+    // Ignore
+  }
+
+  if (savedCount === 0 && lastError) {
+    throw new Error(`Failed to save filter config: ${lastError.message}`);
+  }
+
   return config;
 }
 
 /**
- * Seed initial 15 books into Supabase
+ * Seed initial 15 books into Supabase across all available layers
  */
 export async function seedInitialBooks(booksToSeed = booksData) {
   // 1. Try seeding to public.books
@@ -225,18 +377,26 @@ export async function seedInitialBooks(booksToSeed = booksData) {
   }
 
   // 2. Save to settings.bookshelf_data
-  const { error } = await supabase.from('settings').upsert({
-    key: 'bookshelf_data',
-    value: booksToSeed
-  });
+  try {
+    await supabase.from('settings').upsert({
+      key: 'bookshelf_data',
+      value: booksToSeed
+    });
+    await supabase.from('settings').upsert({
+      key: 'bookshelf_config',
+      value: DEFAULT_BOOKSHELF_CONFIG
+    });
+  } catch (err) {
+    // Ignore
+  }
 
-  if (error) throw error;
-
-  // Also seed default config if missing
-  await supabase.from('settings').upsert({
-    key: 'bookshelf_config',
-    value: DEFAULT_BOOKSHELF_CONFIG
-  });
+  // 3. Save to Supabase Storage
+  try {
+    await saveToStorage('books/bookshelf_data.json', booksToSeed);
+    await saveToStorage('books/bookshelf_config.json', DEFAULT_BOOKSHELF_CONFIG);
+  } catch (err) {
+    // Ignore
+  }
 
   return booksToSeed;
 }

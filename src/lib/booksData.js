@@ -81,7 +81,7 @@ export const booksData = [
     quote: "Carpe diem. Seize the day, boys. Make your lives extraordinary.",
     notes: "A timeless testament to non-conformity, passion, and looking at the world from atop the desk. It taught me that words, ideas, and authentic craft can truly change the world.",
     coverUrl: "/books/dead-poets-society-cover.png",
-    spineUrl: "/books/dead-poets-society-spine.png",
+    spineUrl: "https://zokybnrsueaugirfubhb.supabase.co/storage/v1/object/public/portfolio/books/spines/dead-poets-society-1788619249613.jpeg",
     spineColor: "#780d0d",
     spineTextColor: "#f7e2a3",
     spineWidth: "38px",
