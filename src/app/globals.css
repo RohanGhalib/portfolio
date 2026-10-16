@@ -239,17 +239,6 @@ a {
   opacity: 0.6;
 }
 
-/* --- Custom Cursor (desktop only) --- */
-/* CursorAura component renders the actual cursor */
-@media (pointer: fine) {
-  html, body, * {
-    cursor: none !important;
-  }
-  /* Keep native cursor inside iframes / embeds */
-  iframe {
-    cursor: auto !important;
-  }
-}
 
 /* --- Scroll Reveal System --- */
 /* Usage: add className="reveal-on-scroll" to any element.

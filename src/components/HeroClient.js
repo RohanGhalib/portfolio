@@ -10,7 +10,6 @@ import HeroQuoteTypewriter from './HeroQuoteTypewriter';
  * Combines:
  *   - HeroSpotlight (chiaroscuro radial cursor glow)
  *   - HeroQuoteTypewriter (Zeigarnik partially-resolved quote)
- *   - data-magnetic on the logo container
  */
 export default function HeroClient() {
   const sectionRef = useRef(null);
@@ -19,7 +18,7 @@ export default function HeroClient() {
     <section className="hero-section" ref={sectionRef}>
       <HeroSpotlight sectionRef={sectionRef} />
       <div className="hero-content">
-        <div className="calligraphy-logo-container" data-magnetic>
+        <div className="calligraphy-logo-container">
           <Image
             src="/logo.svg"
             alt="Rohan Ghalib"
