@@ -1,9 +1,10 @@
 import { Resend } from 'resend';
-import { supabase } from '@/lib/supabase';
+
+const BACKEND_URL = process.env.BACKEND_URL || 'http://127.0.0.1:8000';
 
 export async function POST(req) {
   try {
-    const { message, email } = await req.json();
+    const { message, email, article_id } = await req.json();
 
     if (!message || message.trim() === '') {
       return new Response(
@@ -12,22 +13,28 @@ export async function POST(req) {
       );
     }
 
-    // 1. Log message in the database (Primary requirement)
-    const { data: dbData, error: dbError } = await supabase
-      .from('messages')
-      .insert({
+    // 1. Log message in Nest PostgreSQL (via FastAPI /api/messages)
+    const dbRes = await fetch(`${BACKEND_URL}/api/messages`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
         message: message.trim(),
-        email: email && email.trim() !== '' ? email.trim() : null
-      })
-      .select();
+        email: email && email.trim() !== '' ? email.trim() : null,
+        article_id: article_id || null,
+      }),
+    });
 
-    if (dbError) {
-      console.error('Failed to log message to database:', dbError);
+    if (!dbRes.ok) {
+      const errText = await dbRes.text();
+      console.error('Failed to log message to PostgreSQL backend:', errText);
       return new Response(
-        JSON.stringify({ error: `Database logging failed: ${dbError.message}` }),
+        JSON.stringify({ error: `Database logging failed: ${errText}` }),
         { status: 500, headers: { 'Content-Type': 'application/json' } }
       );
     }
+
+    const dbPayload = await dbRes.json();
+    const dbData = [dbPayload.data];
 
     // 2. Dispatch email notification (Secondary - non-blocking)
     const apiKey = process.env.RESEND_API_KEY;

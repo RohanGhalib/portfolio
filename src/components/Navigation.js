@@ -466,7 +466,6 @@ export default function Navigation() {
             <Link href="/" onClick={() => setIsMenuOpen(false)}>home</Link>
             <Link href="/about" onClick={() => setIsMenuOpen(false)}>about</Link>
             <Link href="/projects" onClick={() => setIsMenuOpen(false)}>work</Link>
-            <Link href="/design" onClick={() => setIsMenuOpen(false)}>design</Link>
             <Link href="/articles" onClick={() => setIsMenuOpen(false)}>articles</Link>
           </div>
         </div>

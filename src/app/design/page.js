@@ -1,8 +1,9 @@
-import Link from 'next/link';
 import Image from 'next/image';
-import { supabase } from '@/lib/supabase';
+import { getPhotos } from '@/lib/api';
 import { mockPhotos } from '@/lib/mockData';
 import './page.css';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: "Design Portfolio | Rohan Ghalib",
@@ -10,12 +11,15 @@ export const metadata = {
 };
 
 export default async function Design() {
-  const { data: dbPhotos } = await supabase
-    .from('photos')
-    .select('*')
-    .order('display_order', { ascending: true });
-
-  const photos = (dbPhotos && dbPhotos.length > 0) ? dbPhotos : mockPhotos;
+  let photos = mockPhotos;
+  try {
+    const apiPhotos = await getPhotos();
+    if (Array.isArray(apiPhotos) && apiPhotos.length > 0) {
+      photos = apiPhotos;
+    }
+  } catch (err) {
+    // Fallback to mockPhotos
+  }
 
   return (
     <div className="design-container">
@@ -41,7 +45,7 @@ export default async function Design() {
                   src={photo.src}
                   alt={photo.title}
                   width={600}
-                  height={800} // High default height to preserve sizing, CSS auto will handle aspect
+                  height={800}
                   className="gallery-image"
                   loading="lazy"
                 />

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { supabase } from '@/lib/supabase';
+import { getArticles, getArticleById, parsePublishedDate } from '@/lib/api';
 import { mockArticles } from '@/lib/mockData';
 import ArticleSpotifyPlayer from '@/components/ArticleSpotifyPlayer';
 import ArticleFeedbackForm from '@/components/ArticleFeedbackForm';
@@ -9,24 +9,30 @@ import { marked } from 'marked';
 import DOMPurify from 'isomorphic-dompurify';
 import './page.css';
 
+export const dynamic = 'force-dynamic';
+
 export async function generateStaticParams() {
-  const { data: dbArticles } = await supabase
-    .from('articles')
-    .select('id');
-  
-  const articles = (dbArticles && dbArticles.length > 0) ? dbArticles : mockArticles;
-  return articles.map((article) => ({
+  try {
+    const articles = await getArticles();
+    if (Array.isArray(articles) && articles.length > 0) {
+      return articles.map((article) => ({ id: article.id }));
+    }
+  } catch (err) {
+    // Fallback to mockArticles
+  }
+  return mockArticles.map((article) => ({
     id: article.id,
   }));
 }
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
-  const { data: article } = await supabase
-    .from('articles')
-    .select('*')
-    .eq('id', id)
-    .maybeSingle();
+  let article = null;
+  try {
+    article = await getArticleById(id);
+  } catch (err) {
+    // Fallback below
+  }
   
   const activeArticle = article || mockArticles.find((a) => a.id === id);
   
@@ -91,11 +97,12 @@ export async function generateMetadata({ params }) {
 
 export default async function ArticleReader({ params }) {
   const { id } = await params;
-  const { data: article } = await supabase
-    .from('articles')
-    .select('*')
-    .eq('id', id)
-    .maybeSingle();
+  let article = null;
+  try {
+    article = await getArticleById(id);
+  } catch (err) {
+    // Fallback below
+  }
 
   const activeArticle = article || mockArticles.find((a) => a.id === id);
 
@@ -180,13 +187,15 @@ export default async function ArticleReader({ params }) {
   }
   const hasCustomBg = bgSettings && bgSettings.type && bgSettings.type !== 'null';
 
+  const publishedDate = parsePublishedDate(activeArticle.published_at);
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     'headline': activeArticle.title,
     'description': activeArticle.description,
     'image': activeArticle.featured_image_url || 'https://rohanghalib.com/og-image.png',
-    'datePublished': new Date(activeArticle.published_at || Date.now()).toISOString(),
+    'datePublished': publishedDate.toISOString(),
     'author': {
       '@type': 'Person',
       'name': 'Rohan Ghalib',
@@ -205,7 +214,7 @@ export default async function ArticleReader({ params }) {
       '@type': 'Person',
       'name': 'Rohan Ghalib',
     },
-    'copyrightYear': new Date(activeArticle.published_at || Date.now()).getFullYear(),
+    'copyrightYear': publishedDate.getFullYear(),
   };
 
   return (
@@ -245,7 +254,7 @@ export default async function ArticleReader({ params }) {
             
             <div className="article-meta">
               <span className="article-date">
-                {new Date(activeArticle.published_at).toLocaleDateString('en-US', {
+                {publishedDate.toLocaleDateString('en-US', {
                   day: 'numeric',
                   month: 'long',
                   year: 'numeric'

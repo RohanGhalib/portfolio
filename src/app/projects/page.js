@@ -1,64 +1,41 @@
-import Link from 'next/link';
-import { supabase } from '@/lib/supabase';
+import { getProjects } from '@/lib/api';
 import { mockProjects } from '@/lib/mockData';
+import ProjectsBento from '@/components/ProjectsBento';
 import './page.css';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: "Projects | Rohan Ghalib",
-  description: "A showcase of things built by Rohan Ghalib, ranging from portals to outreach platforms.",
+  description: "Events, software platforms, community infrastructure, and experiments by Rohan Ghalib.",
 };
 
 export default async function Projects() {
-  const { data: dbProjects } = await supabase
-    .from('projects')
-    .select('id, title, description, url, tags, bgClass:bg_class, accentColor:accent_color')
-    .order('created_at', { ascending: true });
-
-  const projects = (dbProjects && dbProjects.length > 0) ? dbProjects : mockProjects;
+  let projects = mockProjects;
+  try {
+    const apiProjects = await getProjects();
+    if (Array.isArray(apiProjects) && apiProjects.length > 0) {
+      projects = apiProjects;
+    }
+  } catch (err) {
+    // Fallback to mockProjects
+  }
 
   return (
     <div className="projects-container">
       <header className="page-header">
         <div className="header-content">
           <h1 className="page-title">
-            selected <br/>
+            selected <br />
             <span className="italic-accent">projects</span>
           </h1>
           <p className="page-intro">
-            A comprehensive archive of tools, platforms, and interactive spaces I've engineered and styled.
+            Hackathons, community platforms, software products, and hardware experiments I&apos;ve organized and shipped.
           </p>
         </div>
       </header>
 
-      <section className="projects-grid-section">
-        <div className="projects-grid">
-          {projects.map((project, idx) => (
-            <div key={project.id} className={`project-card ${project.bgClass} reveal-on-scroll`}>
-              <div className="project-card-header">
-                <span className="project-number">0{idx + 1}</span>
-                <span className="project-tag">Web App</span>
-              </div>
-              
-              <div className="project-card-body">
-                <h2 className="project-card-title">{project.title}</h2>
-                <p className="project-card-description">{project.description}</p>
-                
-                <div className="project-card-tags">
-                  {project.tags.map(tag => (
-                    <span key={tag} className="project-tag-pill">{tag}</span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="project-card-footer">
-                <a href={project.url} target="_blank" rel="noopener noreferrer" className="project-action-link">
-                  Launch Platform ↗
-                </a>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+      <ProjectsBento projects={projects} />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import AboutBio from '@/components/AboutBio';
 import Bookshelf from '@/components/Bookshelf';
+import ContributionsHeatmap from '@/components/ContributionsHeatmap';
 import '../globals.css';
 import './page.css';
 
@@ -13,6 +14,9 @@ export default function About() {
     <div className="about-container">
       {/* ── Biography & Connect Grid ───────────────────────────── */}
       <AboutBio />
+
+      {/* ── GitHub Contributions Heatmap ───────────────────────── */}
+      <ContributionsHeatmap />
 
       {/* ── THE BOOKSHELF: Only on dedicated /about page ──────── */}
       <div className="about-bookshelf-container">

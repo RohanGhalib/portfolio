@@ -1,30 +1,26 @@
 import Image from 'next/image';
-import Link from 'next/link';
-import { supabase } from '@/lib/supabase';
+import { getProjects, getArticles } from '@/lib/api';
 import { mockProjects, mockArticles } from '@/lib/mockData';
 import './page.css';
 import AboutBio from '@/components/AboutBio';
 import SkillsMarquee from '@/components/SkillsMarquee';
 
+export const dynamic = 'force-dynamic';
+
 export default async function Home() {
-  // Fetch from Supabase
-  const { data: dbProjects } = await supabase
-    .from('projects')
-    .select('id, title, description, url, tags, bgClass:bg_class, accentColor:accent_color')
-    .order('created_at', { ascending: true });
+  let projects = mockProjects;
+  let articles = mockArticles;
 
-  const { data: dbArticles } = await supabase
-    .from('articles')
-    .select('*')
-    .order('published_at', { ascending: false });
-
-  // Use database data if available and populated with enough items, otherwise fallback to local mock data
-  const projects = (dbProjects && dbProjects.length >= 3) ? dbProjects : mockProjects;
-  const articles = (dbArticles && dbArticles.length >= 2) ? dbArticles : mockArticles;
-
-  // Take some items for the home page recent grid
-  const recentProjects = projects.slice(0, 3);
-  const recentArticles = articles.slice(0, 2);
+  try {
+    const [apiProjects, apiArticles] = await Promise.all([
+      getProjects(),
+      getArticles(),
+    ]);
+    if (Array.isArray(apiProjects) && apiProjects.length > 0) projects = apiProjects;
+    if (Array.isArray(apiArticles) && apiArticles.length > 0) articles = apiArticles;
+  } catch (err) {
+    // Fallback to local mock data if backend is offline during build
+  }
 
   return (
     <div className="home-container">
@@ -32,11 +28,11 @@ export default async function Home() {
       <section className="hero-section">
         <div className="hero-content">
           <div className="calligraphy-logo-container">
-            <Image 
-              src="/logo.svg" 
-              alt="Rohan Ghalib" 
-              width={900} 
-              height={400} 
+            <Image
+              src="/logo.svg"
+              alt="Rohan Ghalib"
+              width={900}
+              height={400}
               className="calligraphy-logo"
               priority
             />

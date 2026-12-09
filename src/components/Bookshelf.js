@@ -3,7 +3,8 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { booksData } from '@/lib/booksData';
-import { fetchBooksAndConfig, DEFAULT_BOOKSHELF_CONFIG } from '@/lib/booksService';
+import { getBooks } from '@/lib/api';
+import { DEFAULT_BOOKSHELF_CONFIG } from '@/lib/booksService';
 import './Bookshelf.css';
 
 export default function Bookshelf({ 
@@ -18,17 +19,12 @@ export default function Bookshelf({
   const [lockedBookId, setLockedBookId] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState('__primary__');
 
-  // Fetch live books & config from Supabase
+  // Fetch live books from FastAPI backend
   useEffect(() => {
     let isMounted = true;
-    fetchBooksAndConfig().then(({ books: fetchedBooks, config: fetchedConfig }) => {
-      if (isMounted) {
-        if (fetchedBooks && fetchedBooks.length > 0) {
-          setAllBooks(fetchedBooks);
-        }
-        if (fetchedConfig) {
-          setConfig(fetchedConfig);
-        }
+    getBooks().then((fetchedBooks) => {
+      if (isMounted && Array.isArray(fetchedBooks) && fetchedBooks.length > 0) {
+        setAllBooks(fetchedBooks);
       }
     }).catch(err => {
       console.error('Bookshelf fetch error:', err);

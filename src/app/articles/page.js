@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { supabase } from '@/lib/supabase';
+import { getArticles, parsePublishedDate } from '@/lib/api';
 import { mockArticles, secretArticle } from '@/lib/mockData';
 import './page.css';
 
@@ -14,39 +14,27 @@ export default function Articles() {
   const [showSecret, setShowSecret] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Fetch articles and secrets on load
+  // Fetch articles from FastAPI backend
   useEffect(() => {
     const fetchArticles = async () => {
       setIsLoading(true);
       try {
-        const { data } = await supabase
-          .from('articles')
-          .select('*')
-          .order('published_at', { ascending: false });
-        
-        if (data && data.length > 0) {
-          setArticles(data);
-          setFilteredArticles(data);
+        const data = await getArticles();
+        if (Array.isArray(data) && data.length > 0) {
+          // Hide locked private notes from public list unless unlocked later
+          const publicArticles = data.filter((a) => !a.is_locked);
+          setArticles(publicArticles);
+          setFilteredArticles(publicArticles);
         } else {
           setArticles(mockArticles);
           setFilteredArticles(mockArticles);
         }
-
-        const { data: secretSetting } = await supabase
-          .from('settings')
-          .select('value')
-          .eq('key', 'secret_article')
-          .maybeSingle();
-        
-        if (secretSetting && secretSetting.value) {
-          setSecretArticleData(secretSetting.value);
-        } else {
-          setSecretArticleData(secretArticle);
-        }
+        setSecretArticleData(secretArticle);
       } catch (err) {
         console.error("Error loading articles:", err);
         setArticles(mockArticles);
         setFilteredArticles(mockArticles);
+        setSecretArticleData(secretArticle);
       } finally {
         setIsLoading(false);
       }
@@ -152,7 +140,7 @@ export default function Articles() {
                 <div key={article.id} id={article.id} className="article-card reveal-on-scroll">
                   <div className="article-meta">
                     <span className="article-date">
-                      {new Date(article.published_at).toLocaleDateString('en-US', {
+                      {parsePublishedDate(article.published_at).toLocaleDateString('en-US', {
                         day: 'numeric',
                         month: 'long',
                         year: 'numeric'
