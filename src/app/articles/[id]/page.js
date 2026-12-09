@@ -281,7 +281,7 @@ export default async function ArticleReader({ params }) {
 
         {/* Footer / Call to action */}
         <section className="article-footer-section">
-          <ArticleFeedbackForm />
+          <ArticleFeedbackForm articleId={activeArticle.id} />
 
           <div className="article-copyright-notice" style={{
             marginTop: '4rem',
