@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { marked } from 'marked';
-import DOMPurify from 'isomorphic-dompurify';
+import { sanitizeHtml } from '@/lib/sanitizeHtml';
 import ImageManager from './ImageManager';
 import './MarkdownEditor.css';
 
@@ -21,7 +21,7 @@ export default function MarkdownEditor({ value = '', onChange, articleId }) {
     }
     try {
       const rawHtml = marked.parse(value);
-      const cleanHtml = DOMPurify.sanitize(rawHtml);
+      const cleanHtml = sanitizeHtml(rawHtml);
       setPreviewHtml(cleanHtml);
     } catch (err) {
       console.error('Error parsing markdown preview:', err);

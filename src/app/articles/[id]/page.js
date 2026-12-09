@@ -6,7 +6,7 @@ import ArticleSpotifyPlayer from '@/components/ArticleSpotifyPlayer';
 import ArticleFeedbackForm from '@/components/ArticleFeedbackForm';
 import ShareActions from '@/components/ShareActions';
 import { marked } from 'marked';
-import DOMPurify from 'isomorphic-dompurify';
+import { sanitizeHtml } from '@/lib/sanitizeHtml';
 import './page.css';
 
 export const dynamic = 'force-dynamic';
@@ -113,21 +113,21 @@ export default async function ArticleReader({ params }) {
   // 1. Safe Markdown to HTML parsing & sanitization pipeline
   let parsedTitle = '';
   if (activeArticle.title) {
-    parsedTitle = DOMPurify.sanitize(marked.parseInline(activeArticle.title));
+    parsedTitle = sanitizeHtml(marked.parseInline(activeArticle.title));
   }
 
   let parsedDescription = '';
   if (activeArticle.description) {
-    parsedDescription = DOMPurify.sanitize(marked.parse(activeArticle.description));
+    parsedDescription = sanitizeHtml(marked.parse(activeArticle.description));
   }
 
   let parsedContent = '';
   if (activeArticle.content_markdown) {
     const rawHtml = marked.parse(activeArticle.content_markdown);
-    parsedContent = DOMPurify.sanitize(rawHtml);
+    parsedContent = sanitizeHtml(rawHtml);
   } else {
     // Fallback support to render legacy articles containing HTML content safely
-    parsedContent = DOMPurify.sanitize(activeArticle.content || '');
+    parsedContent = sanitizeHtml(activeArticle.content || '');
   }
 
   const displayType = activeArticle.type
