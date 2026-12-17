@@ -49,8 +49,10 @@ export const mockProjects = [
 export const mockArticles = [
   {
     id: "urdu-typography",
+    type: "note",
     title: "The Renaissance of Urdu Typography in Modern Web Design",
     description: "Exploring the intersections of traditional Nastaliq script rules and responsive typography practices in digital user interfaces.",
+    featured_image_url: "/photos/1.png",
     published_at: 1776268800000, // 2026-04-12
     spotify_track_id: null,
     audio_url: null,
@@ -61,8 +63,10 @@ export const mockArticles = [
   },
   {
     id: "designing-heritage",
+    type: "note",
     title: "Designing for Heritage: Aesthetic Roots in Minimalist Spaces",
     description: "How to craft digital experiences that respect regional cultural memory while maintaining modern accessibility standards and premium minimalism.",
+    featured_image_url: null,
     published_at: 1778860800000, // 2026-05-12
     spotify_track_id: null,
     audio_url: null,
@@ -73,14 +77,30 @@ export const mockArticles = [
   },
   {
     id: "nextjs-16-routing",
+    type: "tech",
     title: "Mastering Performance in Server-First Next.js Systems",
     description: "Deep dive into server actions, client cache invalidation, and optimizing heavy page loads for lightning-fast portfolio experiences.",
+    featured_image_url: null,
     published_at: 1781275927000, // 2026-06-11
     spotify_track_id: null,
     audio_url: null,
     content: `
       <p>Next.js has evolved into a powerful server-first framework. Leveraging Server Components enables us to offload heavy computations, API requests, and initial HTML rendering to the server edge, leaving the client with minimal JavaScript to run.</p>
       <p>We analyze dynamic routing patterns, suspense boundaries, and caching policies that ensure your designs load instantly anywhere in the world.</p>
+    `
+  },
+  {
+    id: "ghalib-echoes",
+    type: "poetry",
+    title: "On Quiet Nights in Bahawalpur",
+    description: "A few stray couplets on distance, memory, and the silence left behind when the courtyard lamps go out.",
+    featured_image_url: null,
+    published_at: 1783867927000,
+    spotify_track_id: null,
+    audio_url: null,
+    content: `
+      <p>We carry whole cities inside our chests—brick, dust, and half-finished prayers—long after the streets themselves have fallen asleep.</p>
+      <p>What remains is not the noise we made, but the quiet trace of a lantern kept burning for someone still on the road.</p>
     `
   }
 ];

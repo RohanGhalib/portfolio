@@ -4,6 +4,7 @@ import { getArticles, getArticleById, parsePublishedDate } from '@/lib/api';
 import { mockArticles } from '@/lib/mockData';
 import ArticleSpotifyPlayer from '@/components/ArticleSpotifyPlayer';
 import ArticleFeedbackForm from '@/components/ArticleFeedbackForm';
+import ArticleMediaGrid from '@/components/ArticleMediaGrid';
 import ShareActions from '@/components/ShareActions';
 import { marked } from 'marked';
 import { sanitizeHtml } from '@/lib/sanitizeHtml';
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }) {
   }
 
   const pageUrl = `https://rohanghalib.com/articles/${id}`;
-  const imageUrl = activeArticle.featured_image_url || 'https://rohanghalib.com/og-image.png';
+  const imageUrl = activeArticle.cover_image || activeArticle.featured_image_url || 'https://rohanghalib.com/og-image.png';
 
   return {
     title: `${activeArticle.title} | Rohan Ghalib`,
@@ -130,9 +131,11 @@ export default async function ArticleReader({ params }) {
     parsedContent = sanitizeHtml(activeArticle.content || '');
   }
 
-  const displayType = activeArticle.type
-    ? activeArticle.type.charAt(0).toUpperCase() + activeArticle.type.slice(1)
-    : 'Essay';
+  const rawType = (activeArticle.type || '').trim();
+  const displayType =
+    rawType && !['essay', 'article'].includes(rawType.toLowerCase())
+      ? rawType.charAt(0).toUpperCase() + rawType.slice(1)
+      : null;
 
   // 2. Custom Fonts setup
   const fontSettings = activeArticle.font_settings || { type: null };
@@ -194,7 +197,7 @@ export default async function ArticleReader({ params }) {
     '@type': 'BlogPosting',
     'headline': activeArticle.title,
     'description': activeArticle.description,
-    'image': activeArticle.featured_image_url || 'https://rohanghalib.com/og-image.png',
+    'image': activeArticle.cover_image || activeArticle.featured_image_url || 'https://rohanghalib.com/og-image.png',
     'datePublished': publishedDate.toISOString(),
     'author': {
       '@type': 'Person',
@@ -260,8 +263,12 @@ export default async function ArticleReader({ params }) {
                   year: 'numeric'
                 })}
               </span>
-              <span className="separator">•</span>
-              <span className="article-category">{displayType}</span>
+              {displayType && (
+                <>
+                  <span className="separator">•</span>
+                  <span className="article-category">{displayType}</span>
+                </>
+              )}
             </div>
 
             <h1 className="article-title" dangerouslySetInnerHTML={{ __html: parsedTitle }} />
@@ -269,6 +276,10 @@ export default async function ArticleReader({ params }) {
             <div className="article-intro-text" dangerouslySetInnerHTML={{ __html: parsedDescription }} />
           </div>
         </header>
+
+        <div className="article-hero-media">
+          <ArticleMediaGrid article={activeArticle} variant="hero" alt={activeArticle.title} />
+        </div>
 
         {/* Main Editorial content */}
         <section className="article-body-section">

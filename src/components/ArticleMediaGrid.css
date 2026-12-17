@@ -1,0 +1,97 @@
+.media-collage {
+  display: grid;
+  gap: 3px;
+  overflow: hidden;
+  width: 100%;
+}
+
+.media-collage--card {
+  border-radius: 12px;
+  border: 1px solid rgba(237, 235, 221, 0.14);
+  background: rgba(237, 235, 221, 0.08);
+  margin-top: 0.25rem;
+}
+
+.media-collage--hero {
+  border-radius: 18px;
+  border: 1px solid rgba(27, 23, 23, 0.14);
+  background: rgba(27, 23, 23, 0.06);
+}
+
+/* Single image adapts naturally to its own aspect ratio */
+.media-collage--count-1 {
+  grid-template-columns: 1fr;
+}
+
+.media-collage--count-1 .media-collage-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+}
+
+.media-collage--card.media-collage--count-1 .media-collage-img {
+  max-height: 320px;
+}
+
+.media-collage--hero.media-collage--count-1 .media-collage-img {
+  max-height: 540px;
+}
+
+/* 2-image collage */
+.media-collage--count-2 {
+  grid-template-columns: 1fr 1fr;
+  aspect-ratio: 16 / 9;
+}
+
+/* 3-image collage: tall left tile + stacked right tiles */
+.media-collage--count-3 {
+  grid-template-columns: 1.35fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  aspect-ratio: 16 / 10;
+}
+
+.media-collage--count-3 .is-featured-span {
+  grid-row: span 2;
+}
+
+/* 4-image collage: 2x2 grid */
+.media-collage--count-4 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  aspect-ratio: 16 / 10;
+}
+
+/* Sharp inner seams, rounded only by parent overflow: hidden */
+.media-collage-tile {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 0;
+}
+
+.media-collage--count-2 .media-collage-img,
+.media-collage--count-3 .media-collage-img,
+.media-collage--count-4 .media-collage-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 0;
+}
+
+.media-collage-more {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(17, 14, 14, 0.62);
+  color: var(--cotton);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}

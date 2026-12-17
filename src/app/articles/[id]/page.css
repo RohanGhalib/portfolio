@@ -72,6 +72,15 @@
   margin-top: 1rem;
 }
 
+.article-hero-media {
+  max-width: 760px;
+  margin: -1.5rem auto 3rem;
+}
+
+.article-hero-media:empty {
+  margin: 0;
+}
+
 /* Editorial Content Styles */
 .article-body-section {
   max-width: 760px;
