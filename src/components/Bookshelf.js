@@ -2,25 +2,24 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { booksData } from '@/lib/booksData';
 import { getBooks } from '@/lib/api';
-import { DEFAULT_BOOKSHELF_CONFIG } from '@/lib/booksService';
 import './Bookshelf.css';
 
 export default function Bookshelf({ 
   isCompact = true, 
   showViewAll = true, 
   showHeader = true,
-  title = "the reading room"
+  title = "the reading room",
+  initialBooks = []
 }) {
-  const [allBooks, setAllBooks] = useState(booksData);
-  const [config, setConfig] = useState(DEFAULT_BOOKSHELF_CONFIG);
+  const [allBooks, setAllBooks] = useState(initialBooks);
   const [hoveredBookId, setHoveredBookId] = useState(null);
   const [lockedBookId, setLockedBookId] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState('__primary__');
 
-  // Fetch live books from FastAPI backend
+  // Fetch live books from FastAPI backend when not provided via SSR
   useEffect(() => {
+    if (initialBooks.length > 0) return;
     let isMounted = true;
     getBooks().then((fetchedBooks) => {
       if (isMounted && Array.isArray(fetchedBooks) && fetchedBooks.length > 0) {
@@ -30,21 +29,21 @@ export default function Bookshelf({
       console.error('Bookshelf fetch error:', err);
     });
     return () => { isMounted = false; };
-  }, []);
+  }, [initialBooks.length]);
+
+  // Derive categories dynamically from backend books
+  const categories = Array.from(new Set(allBooks.map(b => b.category).filter(Boolean)));
 
   // Filter books according to category or primary/top setting
   const isPrimarySelected = selectedCategory === '__primary__';
+  const spotlightBooks = allBooks.filter(b => b.spotlight);
   const filteredBooks = isPrimarySelected
-    ? (config.primaryFilterBehavior === 'all' 
-        ? allBooks 
-        : allBooks.filter(b => b.spotlight))
+    ? (spotlightBooks.length > 0 ? spotlightBooks : allBooks)
     : allBooks.filter(b => b.category === selectedCategory);
 
   // In compact mode (/about), show curated top books
   const displayBooks = isCompact
-    ? (allBooks.filter(b => b.spotlight).length > 0
-        ? allBooks.filter(b => b.spotlight).slice(0, 10)
-        : allBooks.slice(0, 10))
+    ? (spotlightBooks.length > 0 ? spotlightBooks.slice(0, 10) : allBooks.slice(0, 10))
     : (filteredBooks.length > 0 ? filteredBooks : allBooks);
 
   // Active book is either locked by click, or currently hovered
@@ -99,11 +98,11 @@ export default function Bookshelf({
               setLockedBookId(null);
             }}
           >
-            {config.primaryFilterLabel || 'Top'}
+            Top
           </button>
 
           {/* Dynamic Category Filter Buttons */}
-          {(config.categories || []).map((cat) => (
+          {categories.map((cat) => (
             <button
               key={cat}
               className={`library-filter-btn ${selectedCategory === cat ? 'active' : ''}`}
@@ -256,19 +255,6 @@ export default function Bookshelf({
                 <p className="detail-book-author">
                   by {activeBook.author} &bull; <span style={{ opacity: 0.6 }}>{activeBook.category}</span>
                 </p>
-
-                {/* Excerpt / Quote */}
-                <blockquote className={`detail-quote-box ${activeBook.isUrdu ? 'urdu' : ''}`}>
-                  &ldquo;{activeBook.quote}&rdquo;
-                </blockquote>
-
-                {/* Personal Reflection */}
-                <div className="detail-notes-section">
-                  <div className="detail-notes-label">Rohan&apos;s Reflection</div>
-                  <p className="detail-notes-text">
-                    {activeBook.notes}
-                  </p>
-                </div>
               </div>
             </div>
           </>

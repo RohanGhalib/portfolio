@@ -37,6 +37,7 @@ const nextConfig = {
       { source: '/api/comments/:path*', destination: `${BACKEND_URL}/api/comments/:path*` },
       { source: '/api/now-playing', destination: `${BACKEND_URL}/api/now-playing` },
       { source: '/api/revalidate', destination: `${BACKEND_URL}/api/revalidate` },
+      { source: '/books/:path*', destination: `${BACKEND_URL}/books/:path*` },
     ];
   },
 };

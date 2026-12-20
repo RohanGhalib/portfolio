@@ -498,7 +498,7 @@
 @media (min-width: 640px) {
   .detail-content-grid {
     flex-direction: row;
-    align-items: flex-start;
+    align-items: center;
     gap: 2rem;
   }
 }
@@ -585,52 +585,6 @@
   text-transform: uppercase;
   letter-spacing: 0.08em;
   opacity: 0.75;
-}
-
-.detail-quote-box {
-  margin: 0.5rem 0;
-  padding: 0.75rem 1rem;
-  background: rgba(255, 255, 255, 0.04);
-  border-left: 2px solid var(--cherry-red);
-  border-radius: 0 8px 8px 0;
-  font-family: "Apple Garamond", "Garamond", serif;
-  font-style: italic;
-  font-size: 1.05rem;
-  line-height: 1.45;
-  color: rgba(237, 235, 221, 0.95);
-}
-
-.detail-quote-box.urdu {
-  font-family: "Noto Nastaliq Urdu", serif;
-  font-style: normal;
-  font-size: 1.1rem;
-  line-height: 2;
-  direction: rtl;
-  text-align: right;
-  border-left: none;
-  border-right: 2px solid var(--cherry-red);
-  border-radius: 8px 0 0 8px;
-}
-
-.detail-notes-section {
-  margin-top: 0.25rem;
-}
-
-.detail-notes-label {
-  font-family: Arial, sans-serif;
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  opacity: 0.5;
-  margin-bottom: 0.25rem;
-}
-
-.detail-notes-text {
-  font-family: Arial, sans-serif;
-  font-size: 0.9rem;
-  line-height: 1.55;
-  opacity: 0.85;
 }
 
 /* Category Filter Tabs (Standalone Page) */
